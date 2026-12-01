@@ -10,155 +10,92 @@
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
-        html { scroll-behavior: smooth; }
         body { transition: background-color 0.2s, color 0.2s; }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen">
+
     <header class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40">
-        <div class="max-w-5xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
+        <div class="max-w-4xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
             <a href="ana-sayfa.html" class="flex items-center gap-2 group min-w-0">
-                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-sm sm:text-base">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-sm sm:text-base shadow-sm group-hover:scale-105 transition shrink-0">
                     <i class="fa-solid fa-futbol"></i>
                 </div>
                 <span class="text-base sm:text-lg font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 truncate">HANGİ SAHA</span>
-                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30">Yardım</span>
+                <span class="hidden sm:inline-flex text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30 shrink-0">
+                    Yardım
+                </span>
             </a>
 
-            <div class="flex items-center gap-1.5 sm:gap-2">
-                <a href="ana-sayfa.html" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition">
-                    <i class="fa-solid fa-house mr-1 text-emerald-500"></i>Ana Sayfa
-                </a>
-                <a href="ana-sayfa-isletme.html" class="hidden sm:inline-flex px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition">
-                    İşletme
-                </a>
-                <a href="ana-sayfa-kurucu.html" class="hidden sm:inline-flex px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition">
-                    Kurucu
-                </a>
-            </div>
+            <button type="button" onclick="goBackSmart()" class="px-3 py-1.5 sm:py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+                <i class="fa-solid fa-arrow-left text-emerald-500"></i>
+                <span>Geri Dön</span>
+            </button>
         </div>
     </header>
 
-    <main class="max-w-5xl mx-auto px-3 sm:px-4 py-5 sm:py-7 space-y-5">
-        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5">
-            <h1 class="text-base sm:text-lg font-extrabold">Yardım Merkezi</h1>
-            <div class="relative">
-                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input type="text" id="help-search-input" oninput="renderHelpItems()" placeholder="Soru, kural, abonelik, puan veya panel ara..." class="w-full pl-9 pr-9 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs sm:text-sm outline-none focus:border-emerald-500">
-                <button type="button" onclick="clearHelpSearch()" class="hidden id-help-clear absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 text-xs">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <div class="flex items-center gap-1.5 flex-wrap text-xs">
-                <button type="button" data-cat="all" onclick="setHelpCategory('all')" class="help-cat-btn px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold transition">Tümü</button>
-                <button type="button" data-cat="member" onclick="setHelpCategory('member')" class="help-cat-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold transition">Üye Kuralları</button>
-                <button type="button" data-cat="subscription" onclick="setHelpCategory('subscription')" class="help-cat-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold transition">Abonelik</button>
-                <button type="button" data-cat="score" onclick="setHelpCategory('score')" class="help-cat-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold transition">Puan Rozeti</button>
-                <button type="button" data-cat="owner" onclick="setHelpCategory('owner')" class="help-cat-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold transition">İşletme & Kurucu</button>
-            </div>
+    <main class="max-w-4xl mx-auto px-3 sm:px-4 py-5 sm:py-8 space-y-4 sm:space-y-5 text-xs sm:text-sm">
+
+        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-2">
+            <h1 class="text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
+                <i class="fa-solid fa-circle-info"></i>
+                <span>Hangi Saha Nasıl Çalışır?</span>
+            </h1>
+            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+                Hangi Saha üzerinden size en uygun halı sahayı gün, saat aralığı, tesis ve bütçe filtrelerine göre seçebilir; tek seferlik veya haftalık abone rezervasyonu oluşturabilirsiniz.
+            </p>
         </section>
 
-        <section id="help-faq-list" class="space-y-2.5"></section>
+        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <h2 class="text-sm sm:text-base font-extrabold flex items-center gap-2">
+                <i class="fa-solid fa-calendar-check text-emerald-500"></i>
+                <span>Rezervasyon & Abonelik</span>
+            </h2>
+            <ul class="list-disc pl-5 space-y-1.5 text-slate-600 dark:text-slate-300 leading-relaxed">
+                <li><strong>Tek Seferlik:</strong> Seçtiğiniz gün ve saat dilimi için tek maç rezervasyonu oluşturur.</li>
+                <li><strong>Abone:</strong> Seçtiğiniz gün ve saat dilimini takip eden haftalar için düzenli rezervasyon olarak kaydeder.</li>
+                <li>Aktif rezervasyonlarınızı üst çubuktan veya profil çekmecesinden görüntüleyebilir ve saha kartına hızlıca gidebilirsiniz.</li>
+            </ul>
+        </section>
+
+        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <h2 class="text-sm sm:text-base font-extrabold text-amber-600 dark:text-amber-400 flex items-center gap-2">
+                <i class="fa-solid fa-file-contract"></i>
+                <span>İptal ve Değişiklik Kuralları</span>
+            </h2>
+            <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-200 font-bold text-xs">
+                Rezervasyon iptalleri rezervasyon saatinizden 24 saat önce yapılmalıdır.
+            </div>
+            <ul class="list-disc pl-5 space-y-2 text-slate-600 dark:text-slate-300 leading-relaxed">
+                <li><strong>24 saat öncesinde:</strong> Ücretsiz iptal edebilir veya rezervasyon değiştirebilirsiniz.</li>
+                <li><strong>3 saat öncesinde:</strong> Bir kez iptal edebilir veya rezervasyon değiştirebilirsiniz. Bunu 1 ay içerisinde tekrar yapamazsınız, aksi takdirde saha ücretinin %20'si işletmeye tediye edilmelidir.</li>
+                <li><strong>3 saat içinde veya hiç iptal etmeme:</strong> 3 saat içinde iptal etmeniz veya hiç etmemeniz durumunda saha ücretinin %20'si işletmeye tediye edilmelidir.</li>
+                <li><strong>Tekrar eden uygunsuzluk:</strong> 1 ay içerisinde birden fazla tekrar eden uygunsuzluk sonucunda hesabınız 1 yıl boyunca askıya alınır.</li>
+            </ul>
+        </section>
+
+        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+            <h2 class="text-sm sm:text-base font-extrabold flex items-center gap-2">
+                <i class="fa-solid fa-user-shield text-sky-500"></i>
+                <span>Profil ve Hesap İşlemleri</span>
+            </h2>
+            <ul class="list-disc pl-5 space-y-1.5 text-slate-600 dark:text-slate-300 leading-relaxed">
+                <li>Ad soyad ve telefon numarası değişiklikleriniz otomatik olarak kaydedilir.</li>
+                <li>Profil fotoğrafınızı kırparak yükleyebilir veya Google fotoğrafınızı kullanabilirsiniz.</li>
+                <li>Hesap silme talebi oluşturulduğunda hesabınız 7 gün sonunda silinmek üzere işaretlenir; bu süre içinde silme işlemini iptal edebilirsiniz.</li>
+            </ul>
+        </section>
+
     </main>
 
     <script>
-        const HELP_ITEMS = [
-            {
-                id: "h1",
-                cat: "member",
-                q: "Rezervasyon nasıl oluşturulur ve geçmiş saate randevu alınır mı?",
-                a: "Tarih çubuğundan gün seçip uygun saat aralığına tıklayarak tek seferlik veya abonelik rezervasyonu oluşturabilirsiniz. Geçmiş tarih ve saatlere rezervasyon yapılamaz."
-            },
-            {
-                id: "h2",
-                cat: "member",
-                q: "İptal süreleri ve kuralları nelerdir?",
-                a: "Rezervasyon saatinden 24 saat öncesine kadar ücretsiz iptal veya değişiklik yapılabilir. 24 saatten az süre kaldığında sistem uyarı verir; 3 saat öncesinde 1 ay içinde tek kullanım hakkı bulunur, 3 saat içinde veya gelmeme durumunda %20 tediye ve tekrarlayan ihlallerde hesap askıya alma uygulanır."
-            },
-            {
-                id: "h3",
-                cat: "subscription",
-                q: "Abonelik rezervasyonları saha kartlarında ve listelerde nasıl görünür?",
-                a: "Tekrarlayan abonelikler yer kaplamaması için tek satır/kart özeti olarak görünür. Tarih filtrelendiğinde o güne denk gelen abonelik ilgili saat aralığında tek satırda yer alır; tıklandığında tarih kapsamı açılır."
-            },
-            {
-                id: "h4",
-                cat: "score",
-                q: "Üye puan rozeti nasıl düşer ve nasıl yükselir?",
-                a: "Puan rozeti yumuşak düşüş ve kolay yükseliş mantığıyla çalışır. Sorunsuz tamamlanan rezervasyonlarda puan kademeli yükselir; geç iptal veya uygunsuzlukta kontrollü düşer. Alt sınır sayesinde puan tamamen sıfırlanmaz ve düzenli katılımla geri kazanılır."
-            },
-            {
-                id: "h5",
-                cat: "owner",
-                q: "Saha telefon numarası ve saha bilgileri nereden düzenlenir?",
-                a: "İşletme ve Kurucu panellerindeki saha yönetimi alanından saha adı, ücret, adres, telefon numarası ve ekstra özellikler düzenlenebilir; saha telefon numarası üç sayfada da görünür."
-            },
-            {
-                id: "h6",
-                cat: "owner",
-                q: "İşletmecilik yetkisi verildiğinde veya alındığında ne olur?",
-                a: "Kurucu panelinden kullanıcıya işletmecilik yetkisi verilebilir veya geri alınabilir; işlem sonrasında yönlendirme butonu ile ilgili ekrana geçilebilir."
-            },
-            {
-                id: "h7",
-                cat: "member",
-                q: "Kayıtlı olmayan misafir rezervasyonları hesabıma nasıl bağlanır?",
-                a: "İşletme veya kurucu tarafından isim/telefon notuyla girilen kayıtlar, aynı telefon veya isimle giriş yaptığınızda eşleştirme önerisi olarak karşınıza çıkar."
+        window.goBackSmart = () => {
+            if (window.history.length > 1 && document.referrer) {
+                window.history.back();
+            } else {
+                window.location.href = "ana-sayfa.html";
             }
-        ];
-
-        let activeCategory = "all";
-
-        function escapeHtml(v) {
-            return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-        }
-
-        window.setHelpCategory = (cat) => {
-            activeCategory = cat;
-            document.querySelectorAll(".help-cat-btn").forEach(btn => {
-                const isActive = btn.dataset.cat === cat;
-                btn.className = isActive
-                    ? "help-cat-btn px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold transition"
-                    : "help-cat-btn px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold transition";
-            });
-            renderHelpItems();
         };
-
-        window.clearHelpSearch = () => {
-            document.getElementById("help-search-input").value = "";
-            renderHelpItems();
-        };
-
-        window.renderHelpItems = () => {
-            const q = document.getElementById("help-search-input").value.trim().toLowerCase();
-            document.querySelector(".id-help-clear").classList.toggle("hidden", !q);
-
-            const filtered = HELP_ITEMS.filter(item => {
-                if (activeCategory !== "all" && item.cat !== activeCategory) return false;
-                if (!q) return true;
-                return item.q.toLowerCase().includes(q) || item.a.toLowerCase().includes(q);
-            });
-
-            const listEl = document.getElementById("help-faq-list");
-            if (!filtered.length) {
-                listEl.innerHTML = `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-500">Aramanızla eşleşen kayıt bulunamadı.</div>`;
-                return;
-            }
-
-            listEl.innerHTML = filtered.map(item => `
-                <details class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 group">
-                    <summary class="cursor-pointer list-none flex items-center justify-between gap-2 text-xs sm:text-sm font-extrabold">
-                        <span>${escapeHtml(item.q)}</span>
-                        <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-open:rotate-180 transition-transform"></i>
-                    </summary>
-                    <div class="mt-2.5 pt-2.5 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                        ${escapeHtml(item.a)}
-                    </div>
-                </details>
-            `).join("");
-        };
-
-        renderHelpItems();
     </script>
 </body>
 </html>
