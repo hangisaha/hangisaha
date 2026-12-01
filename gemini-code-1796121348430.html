@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hangi Saha - İşletme Paneli</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'media' }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        html { scroll-behavior: smooth; }
+        body { transition: background-color 0.2s, color 0.2s; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen">
+
+    <div id="access-lock-screen" class="hidden fixed inset-0 z-[110] bg-slate-950 flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-slate-900 border border-rose-500/40 rounded-2xl p-5 text-center space-y-3 shadow-2xl">
+            <div class="w-10 h-10 mx-auto rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center text-base">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h2 class="text-sm font-extrabold text-white">İşletme Yetkisi Gerekli</h2>
+            <p class="text-xs text-slate-300 leading-relaxed">Bu panele yalnızca işletme yetkisine sahip hesaplar erişebilir.</p>
+            <button type="button" onclick="confirmLogout()" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">
+                Giriş Ekranına Dön
+            </button>
+        </div>
+    </div>
+
+    <header class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <a href="#top" onclick="resetOwnerView(event)" class="flex items-center gap-2 group min-w-0 shrink-0">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-sm sm:text-base shadow-sm group-hover:scale-105 transition">
+                    <i class="fa-solid fa-futbol"></i>
+                </div>
+                <span class="text-base sm:text-lg font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 truncate">HANGİ SAHA</span>
+                <span class="hidden sm:inline-flex text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30">İşletme</span>
+            </a>
+
+            <nav class="flex items-center gap-1.5 sm:gap-2">
+                <button type="button" id="nav-tab-bookings" onclick="switchTopTab('bookings')" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-emerald-500 text-slate-950 text-[11px] sm:text-xs font-extrabold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <span>Rezervasyonlar</span>
+                </button>
+                <button type="button" id="nav-tab-notifications" onclick="switchTopTab('notifications')" class="relative px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-[11px] sm:text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-bell text-amber-500"></i>
+                    <span>Bildirimler</span>
+                    <span id="owner-notif-badge" class="hidden min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold items-center justify-center"></span>
+                </button>
+                <a href="yardim.html" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-[11px] sm:text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-circle-question text-emerald-500"></i>
+                    <span class="hidden md:inline">Yardım</span>
+                </a>
+            </nav>
+
+            <button type="button" id="owner-profile-btn" onclick="openOwnerDrawer('profile')" class="flex items-center gap-1.5 pl-1.5 pr-2 sm:pl-2 sm:pr-3 py-1 sm:py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition shrink-0">
+                <img id="header-avatar" src="https://ui-avatars.com/api/?name=Isletme&background=10b981&color=020617" alt="" referrerpolicy="no-referrer" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-cover border border-emerald-500">
+                <span id="header-name" class="text-xs font-bold max-w-[90px] truncate hidden sm:inline">İşletme</span>
+            </button>
+        </div>
+
+        <!-- SABİT ÜST TARİH ÇUBUĞU -->
+        <div class="bg-slate-100/95 dark:bg-slate-900/95 border-t border-slate-200 dark:border-slate-800 px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs">
+            <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2 font-bold">
+                    <i class="fa-regular fa-calendar text-emerald-500"></i>
+                    <span>Seçili Tarih:</span>
+                    <span id="owner-sticky-date" class="font-extrabold text-emerald-600 dark:text-emerald-400">-</span>
+                </div>
+                <button type="button" onclick="triggerOwnerShowDate()" class="px-2.5 py-0.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold transition">
+                    Göster
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="top" class="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
+        <section id="section-bookings" class="space-y-4 sm:space-y-5">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
+                    <div>
+                        <label class="block text-[10px] sm:text-[11px] font-semibold text-slate-500 mb-1">Gün</label>
+                        <div class="flex items-center gap-1.5">
+                            <input type="date" id="match-date" onchange="handleDateChange(this.value)" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-[11px] sm:text-xs outline-none focus:border-emerald-500">
+                            <button type="button" onclick="triggerOwnerShowDate()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold shrink-0 transition">Göster</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] sm:text-[11px] font-semibold text-slate-500 mb-1">Tesis</label>
+                        <select id="filter-pitch" onchange="renderBookingsSection()" class="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-[11px] sm:text-xs outline-none focus:border-emerald-500">
+                            <option value="">Tüm Tesislerim</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-end">
+                        <button type="button" onclick="openOwnerDrawer('pitch')" class="w-full py-1.5 sm:py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] sm:text-xs font-extrabold transition">
+                            Saha Bilgileri & Telefon
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="owner-pitches-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5"></div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <h2 class="text-xs sm:text-sm font-extrabold">Rezervasyonlar (Son 2 Ay)</h2>
+                    <span id="bookings-day-count" class="text-[11px] font-bold text-slate-500">0 kayıt</span>
+                </div>
+                <div id="owner-bookings-list" class="space-y-2 text-xs"></div>
+            </div>
+        </section>
+
+        <section id="section-notifications" class="hidden space-y-3">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-sm font-extrabold">Bildirimler</h2>
+                    <button type="button" onclick="clearAllOwnerNotifications()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white text-xs font-bold transition">
+                        Temizle
+                    </button>
+                </div>
+                <div id="owner-notifications-list" class="space-y-2 text-xs"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- İŞLETME ÇEKMECE -->
+    <div id="owner-drawer-overlay" onclick="closeOwnerDrawer()" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs"></div>
+    <aside id="owner-drawer" onclick="event.stopPropagation()" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-200 flex flex-col">
+        <div class="px-4 sm:px-5 h-14 sm:h-16 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+                <button type="button" id="drawer-tab-profile" onclick="openOwnerDrawer('profile')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold transition">Profilim</button>
+                <button type="button" id="drawer-tab-pitch" onclick="openOwnerDrawer('pitch')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold transition">Saha Ayarları</button>
+            </div>
+            <button type="button" onclick="closeOwnerDrawer()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 text-xs">
+            <div id="drawer-pane-profile" class="space-y-4">
+                <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <img id="drawer-avatar-preview" src="" alt="" referrerpolicy="no-referrer" class="w-14 h-14 rounded-full object-cover border-2 border-emerald-500 shrink-0">
+                    <div class="min-w-0">
+                        <div class="font-bold text-sm truncate" id="drawer-owner-name">İşletme</div>
+                        <div class="text-[11px] text-slate-500 truncate" id="drawer-owner-email"></div>
+                    </div>
+                </div>
+                <form onsubmit="saveOwnerProfile(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Ad Soyad</label>
+                        <input type="text" id="owner-prof-name" required maxlength="80" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Telefon</label>
+                        <input type="tel" id="owner-prof-phone" maxlength="20" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition">Kaydet</button>
+                </form>
+                <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <button type="button" onclick="confirmLogout()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold transition">Çıkış Yap</button>
+                </div>
+            </div>
+
+            <div id="drawer-pane-pitch" class="hidden space-y-4">
+                <form onsubmit="saveOwnerPitch(event)" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Saha Seçin</label>
+                        <select id="owner-pitch-select" onchange="loadSelectedOwnerPitch()" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500"></select>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Saha Adı</label>
+                            <input type="text" id="owner-pitch-name" required maxlength="100" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Saatlik Ücret (₺)</label>
+                            <input type="number" id="owner-pitch-price" required min="0" step="50" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Saha Telefon Numarası</label>
+                        <input type="tel" id="owner-pitch-phone" maxlength="25" placeholder="05XX XXX XX XX" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Adres</label>
+                        <input type="text" id="owner-pitch-address" maxlength="180" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition">Saha Bilgilerini Kaydet</button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <!-- REZERVASYON MODALI -->
+    <div id="owner-book-modal" onclick="closeOwnerBookModal()" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3 shadow-2xl text-xs">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-sm">Rezervasyon Oluştur</h3>
+                <button type="button" onclick="closeOwnerBookModal()" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="owner-book-slot-summary" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-bold"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input type="text" id="owner-guest-name" placeholder="İsim Soyisim" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                <input type="tel" id="owner-guest-phone" placeholder="Telefon No" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="submitOwnerBooking('single')" class="py-2 px-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition">Tek Seferlik</button>
+                <button type="button" onclick="submitOwnerBooking('weekly')" class="py-2 px-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold transition">Abone (4 Hafta)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirm-dialog" onclick="closeConfirmDialog()" class="hidden fixed inset-0 z-[106] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-2xl text-xs">
+            <h3 id="confirm-title" class="text-sm font-extrabold">Onay</h3>
+            <p id="confirm-message" class="text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeConfirmDialog()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">Vazgeç</button>
+                <button type="button" id="confirm-proceed-btn" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold">Onayla</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, getDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const DEFAULT_HOURS = ["16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"];
+        const LOGIN_PAGE = "index.html";
+        const TWO_MONTHS_MS = 60 * 24 * 60 * 60 * 1000;
+        const MAX_PHOTO_SLOTS = 5;
+        const SWIPE_THRESHOLD_RATIO = 0.30;
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB1-9hGJqxAwfGhLMDAdlkG9PcuojxP0ag",
+            authDomain: "hangi-saha.firebaseapp.com",
+            projectId: "hangi-saha",
+            storageBucket: "hangi-saha.firebasestorage.app",
+            messagingSenderId: "155728012356",
+            appId: "1:155728012356:web:3b04ae7d8bd6f0f607c811",
+            measurementId: "G-STXB4852BF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const preloadedImgs = new Set();
+        function preloadUrl(url) {
+            if (!isSafeImageSrc(url) || preloadedImgs.has(url)) return;
+            preloadedImgs.add(url);
+            const img = new Image();
+            img.decoding = "async";
+            img.src = url;
+        }
+        function preloadNeighbors(photos, idx) {
+            if (!photos.length) return;
+            const n = ((idx % photos.length) + photos.length) % photos.length;
+            preloadUrl(photos[n]);
+            if (photos.length > 1) {
+                preloadUrl(photos[(n + 1) % photos.length]);
+                preloadUrl(photos[(n - 1 + photos.length) % photos.length]);
+            }
+            for (let i = 2; i < photos.length; i++) preloadUrl(photos[(n + i) % photos.length]);
+        }
+
+        function escapeHtml(v) { return String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+        function sanitizeText(v, maxLen = 150) { return String(v ?? "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, maxLen); }
+        function isValidDateStr(d) { return /^\d{4}-\d{2}-\d{2}$/.test(String(d || "")); }
+        function isValidHourStr(h) { return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(h || "")); }
+        function isSafeImageSrc(s) { const x = String(s || "").trim(); return /^https?:\/\//i.test(x) || /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(x); }
+        function limitRecentPhotos(list, max = MAX_PHOTO_SLOTS) { return (Array.isArray(list) ? list : []).filter(isSafeImageSrc).slice(-max); }
+
+        function formatSlotRange1300(hStr) {
+            const [hh, mm] = String(hStr || "00:00").split(":").map(Number);
+            const sH = Number.isFinite(hh) ? hh : 0, sM = Number.isFinite(mm) ? mm : 0, eH = (sH + 1) % 24;
+            return `(${String(sH).padStart(2, "0")}:${String(sM).padStart(2, "0")} - ${String(eH).padStart(2, "0")}:${String(sM).padStart(2, "0")})`;
+        }
+
+        function getToday() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        }
+        function addDays(dateStr, days) {
+            const [y, m, d] = String(dateStr).split("-").map(Number);
+            const dt = new Date(y, (m || 1) - 1, d || 1);
+            dt.setDate(dt.getDate() + days);
+            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+        }
+        function formatTimeTR(ts) {
+            if (!ts) return "-";
+            return new Date(ts).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        }
+        function bookingStartMs(b) { return new Date(`${b?.date || "1970-01-01"}T${String(b?.hour || "00:00").slice(0, 5)}:00`).getTime(); }
+        function formatRelativeTimeTR(dateStr, hourStr = "00:00") {
+            const ms = bookingStartMs({ date: dateStr, hour: hourStr });
+            if (!Number.isFinite(ms)) return "";
+            const days = Math.round(Math.abs(Date.now() - ms) / (1000 * 60 * 60 * 24));
+            if (days === 0) return "bugün";
+            const unit = days >= 7 && days % 7 === 0 ? `${days / 7} hafta` : `${days} gün`;
+            return (Date.now() - ms) >= 0 ? `${unit} önce` : `${unit} sonra`;
+        }
+        function getPitchPhotos(p) {
+            if (!p) return [];
+            if (Array.isArray(p.photos) && p.photos.length) return limitRecentPhotos(p.photos, MAX_PHOTO_SLOTS);
+            if (isSafeImageSrc(p.photo)) return [p.photo];
+            return [];
+        }
+        function getPitchExtraDetails(p) {
+            if (!p) return [];
+            const items = [];
+            if (p.phone) items.push({ icon: "fa-phone", label: p.phone });
+            if (p.hasWc || p.wcNote) items.push({ icon: "fa-restroom", label: p.wcNote ? `WC: ${p.wcNote}` : "WC" });
+            if (p.hasParking || p.parkingNote) items.push({ icon: "fa-square-parking", label: p.parkingNote ? `Otopark: ${p.parkingNote}` : "Otopark" });
+            if (p.hasBath || p.bathNote) items.push({ icon: "fa-shower", label: p.bathNote ? `Banyo: ${p.bathNote}` : "Banyo" });
+            if (Array.isArray(p.extraFeatures)) p.extraFeatures.filter(Boolean).forEach(f => items.push({ icon: "fa-circle-check", label: String(f) }));
+            return items;
+        }
+
+        let currentUser = { uid: "", name: "İşletme", email: "", phone: "", photo: "" };
+        let allPitches = [], myPitches = [], bookings = [], notifications = [];
+        let carouselIndexes = {}, pendingSlot = null, pendingConfirmFn = null, unsubs = [];
+
+        function cleanupListeners() { unsubs.forEach(fn => { try { fn(); } catch (_) {} }); unsubs = []; }
+
+        function syncOwnerDateBar() {
+            const d = document.getElementById("match-date").value || getToday();
+            document.getElementById("owner-sticky-date").textContent = `${d} (${formatRelativeTimeTR(d, "00:00")})`;
+        }
+
+        window.triggerOwnerShowDate = () => {
+            syncOwnerDateBar();
+            switchTopTab("bookings");
+            renderBookingsSection();
+        };
+
+        window.switchTopTab = (tab) => {
+            ["bookings", "notifications"].forEach(t => {
+                document.getElementById(`section-${t}`).classList.toggle("hidden", t !== tab);
+                const btn = document.getElementById(`nav-tab-${t}`);
+                btn.className = t === tab
+                    ? btn.className.replace("bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold", "bg-emerald-500 text-slate-950 font-extrabold")
+                    : btn.className.replace("bg-emerald-500 text-slate-950 font-extrabold", "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold");
+            });
+            if (tab === "bookings") renderBookingsSection();
+            if (tab === "notifications") renderNotificationsSection();
+        };
+
+        window.resetOwnerView = (e) => {
+            if (e) e.preventDefault();
+            closeOwnerDrawer();
+            document.getElementById("match-date").value = getToday();
+            document.getElementById("filter-pitch").value = "";
+            syncOwnerDateBar();
+            switchTopTab("bookings");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        window.openOwnerDrawer = (pane = "profile") => {
+            ["profile", "pitch"].forEach(p => {
+                document.getElementById(`drawer-pane-${p}`).classList.toggle("hidden", p !== pane);
+                document.getElementById(`drawer-tab-${p}`).className = p === pane
+                    ? "px-2.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold transition"
+                    : "px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold transition";
+            });
+            if (pane === "pitch") populateOwnerPitchSelect();
+            document.getElementById("owner-drawer-overlay").classList.remove("hidden");
+            document.getElementById("owner-drawer").classList.remove("translate-x-full");
+        };
+
+        window.closeOwnerDrawer = () => {
+            document.getElementById("owner-drawer-overlay").classList.add("hidden");
+            document.getElementById("owner-drawer").classList.add("translate-x-full");
+        };
+
+        function syncOwnerUI() {
+            const avatar = isSafeImageSrc(currentUser.photo) ? currentUser.photo : `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.name || "Isletme")}&background=10b981&color=020617`;
+            document.getElementById("header-avatar").src = avatar;
+            document.getElementById("drawer-avatar-preview").src = avatar;
+            document.getElementById("header-name").textContent = currentUser.name;
+            document.getElementById("drawer-owner-name").textContent = currentUser.name;
+            document.getElementById("drawer-owner-email").textContent = currentUser.email;
+            document.getElementById("owner-prof-name").value = currentUser.name;
+            document.getElementById("owner-prof-phone").value = currentUser.phone;
+        }
+
+        window.saveOwnerProfile = async (e) => {
+            e.preventDefault();
+            if (!currentUser.uid) return;
+            currentUser.name = sanitizeText(document.getElementById("owner-prof-name").value, 80) || currentUser.name;
+            currentUser.phone = sanitizeText(document.getElementById("owner-prof-phone").value, 20);
+            syncOwnerUI();
+            await setDoc(doc(db, "users", currentUser.uid), { name: currentUser.name, phone: currentUser.phone, updatedAt: Date.now() }, { merge: true });
+            closeOwnerDrawer();
+        };
+
+        function populateOwnerPitchSelect() {
+            const sel = document.getElementById("owner-pitch-select");
+            sel.innerHTML = myPitches.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join("");
+            loadSelectedOwnerPitch();
+        }
+
+        window.loadSelectedOwnerPitch = () => {
+            const pid = document.getElementById("owner-pitch-select").value;
+            const p = myPitches.find(x => x.id === pid) || myPitches[0];
+            if (!p) return;
+            document.getElementById("owner-pitch-name").value = p.name || "";
+            document.getElementById("owner-pitch-price").value = Number(p.price || 0);
+            document.getElementById("owner-pitch-phone").value = p.phone || "";
+            document.getElementById("owner-pitch-address").value = p.address || "";
+        };
+
+        window.saveOwnerPitch = async (e) => {
+            e.preventDefault();
+            const pid = document.getElementById("owner-pitch-select").value;
+            if (!pid) return;
+            await setDoc(doc(db, "pitches", pid), {
+                name: sanitizeText(document.getElementById("owner-pitch-name").value, 100),
+                price: Math.max(0, Number(document.getElementById("owner-pitch-price").value || 0)),
+                phone: sanitizeText(document.getElementById("owner-pitch-phone").value, 25),
+                address: sanitizeText(document.getElementById("owner-pitch-address").value, 180),
+                updatedAt: Date.now()
+            }, { merge: true });
+            closeOwnerDrawer();
+        };
+
+        window.openOwnerBookModal = (pitchId, date, hour) => {
+            const p = myPitches.find(x => x.id === pitchId);
+            if (!p) return;
+            pendingSlot = { pitchId, pitch: p, date, hour };
+            document.getElementById("owner-guest-name").value = "";
+            document.getElementById("owner-guest-phone").value = "";
+            document.getElementById("owner-book-slot-summary").textContent = `${p.name} • ${date} • ${formatSlotRange1300(hour)}`;
+            document.getElementById("owner-book-modal").classList.remove("hidden");
+        };
+        window.closeOwnerBookModal = () => { document.getElementById("owner-book-modal").classList.add("hidden"); pendingSlot = null; };
+
+        window.submitOwnerBooking = async (bookingType) => {
+            if (!pendingSlot) return;
+            const name = sanitizeText(document.getElementById("owner-guest-name").value, 80) || "Misafir";
+            const phone = sanitizeText(document.getElementById("owner-guest-phone").value, 20);
+            const { pitchId, pitch, date, hour } = pendingSlot;
+            const datesList = bookingType === "weekly" ? [0, 7, 14, 21].map(d => addDays(date, d)) : [date];
+            const now = Date.now();
+            const seriesId = bookingType === "weekly" ? `abone_${pitchId}_${now}` : "";
+            for (const dStr of datesList) {
+                const slotId = `${pitchId}_${dStr}_${hour.replace(":", "")}`;
+                await setDoc(doc(db, "bookings", slotId), {
+                    id: slotId, seriesId, pitchId, ownerId: currentUser.uid, ownerEmail: currentUser.email,
+                    pitchName: pitch.name, district: pitch.district || "", address: pitch.address || "", price: Number(pitch.price || 0),
+                    date: dStr, hour, bookingType,
+                    userId: "manual_" + now, userName: name, userPhone: phone,
+                    userPhoto: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=10b981&color=020617`,
+                    createdAt: now
+                });
+            }
+            closeOwnerBookModal();
+        };
+
+        function openConfirm({ title, message, confirmText = "Onayla", onConfirm }) {
+            document.getElementById("confirm-title").textContent = title;
+            document.getElementById("confirm-message").textContent = message;
+            const btn = document.getElementById("confirm-proceed-btn");
+            btn.textContent = confirmText;
+            pendingConfirmFn = onConfirm;
+            btn.onclick = async () => { const fn = pendingConfirmFn; closeConfirmDialog(); if (fn) await fn(); };
+            document.getElementById("confirm-dialog").classList.remove("hidden");
+        }
+        window.closeConfirmDialog = () => { document.getElementById("confirm-dialog").classList.add("hidden"); pendingConfirmFn = null; };
+
+        window.deleteBookingSlot = (bookingId) => {
+            openConfirm({ title: "İptal Et", message: "Bu rezervasyonu iptal etmek istiyor musunuz?", confirmText: "İptal Et", onConfirm: async () => { await deleteDoc(doc(db, "bookings", bookingId)); } });
+        };
+
+        window.handleDateChange = (val) => {
+            if (!isValidDateStr(val)) return;
+            syncOwnerDateBar();
+            renderBookingsSection();
+        };
+
+        window.slidePitchPhoto = (e, pitchId, delta) => {
+            if (e) e.stopPropagation();
+            const p = myPitches.find(x => x.id === pitchId);
+            const photos = getPitchPhotos(p);
+            if (photos.length <= 1) return;
+            const nextIdx = ((carouselIndexes[pitchId] || 0) + delta + photos.length) % photos.length;
+            carouselIndexes[pitchId] = nextIdx;
+            preloadNeighbors(photos, nextIdx);
+            renderBookingsSection();
+        };
+
+        window.renderBookingsSection = () => {
+            const dateVal = document.getElementById("match-date").value || getToday();
+            document.getElementById("match-date").value = dateVal;
+            syncOwnerDateBar();
+
+            const pitchFilter = document.getElementById("filter-pitch").value;
+            const visiblePitches = myPitches.filter(p => !pitchFilter || p.id === pitchFilter);
+
+            document.getElementById("owner-pitches-grid").innerHTML = visiblePitches.length ? visiblePitches.map(p => {
+                const photos = getPitchPhotos(p);
+                const idx = (carouselIndexes[p.id] || 0) % Math.max(photos.length, 1);
+                if (photos.length) preloadNeighbors(photos, idx);
+                const hours = (p.hours && p.hours.length ? p.hours : DEFAULT_HOURS).filter(isValidHourStr);
+                const extras = getPitchExtraDetails(p);
+                const activeSubs = bookings.filter(b => b.pitchId === p.id && b.date === dateVal && b.bookingType === "weekly");
+
+                const slotButtons = hours.map(h => {
+                    const slotId = `${p.id}_${dateVal}_${h.replace(":", "")}`;
+                    const taken = bookings.find(b => b.id === slotId);
+                    if (taken) {
+                        return `<button type="button" onclick="deleteBookingSlot('${escapeHtml(slotId)}')" class="h-11 w-full rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[10px] font-extrabold flex flex-col items-center justify-center leading-tight px-1 transition"><span>${escapeHtml(formatSlotRange1300(h))}</span><span class="text-[9px] truncate max-w-full">${escapeHtml(taken.userName || "Dolu")}</span></button>`;
+                    }
+                    return `<button type="button" onclick="openOwnerBookModal('${escapeHtml(p.id)}', '${escapeHtml(dateVal)}', '${escapeHtml(h)}')" class="h-11 w-full rounded-xl bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-[10px] font-bold flex flex-col items-center justify-center leading-tight px-1 transition"><span>${escapeHtml(formatSlotRange1300(h))}</span><span class="text-[9px] text-emerald-600">Rezerve Et</span></button>`;
+                }).join("");
+
+                return `
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden space-y-2.5 pb-3.5">
+                        ${photos.length ? `
+                            <div class="relative w-full h-44 bg-slate-900 overflow-hidden">
+                                <img src="${escapeHtml(photos[idx])}" referrerpolicy="no-referrer" class="w-full h-full object-cover">
+                                ${photos.length > 1 ? `
+                                    <button type="button" onclick="slidePitchPhoto(event, '${escapeHtml(p.id)}', -1)" class="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/60 text-white text-xs flex items-center justify-center"><i class="fa-solid fa-chevron-left"></i></button>
+                                    <button type="button" onclick="slidePitchPhoto(event, '${escapeHtml(p.id)}', 1)" class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/60 text-white text-xs flex items-center justify-center"><i class="fa-solid fa-chevron-right"></i></button>
+                                ` : ""}
+                            </div>
+                        ` : ""}
+                        <div class="px-3.5 sm:px-4 space-y-1">
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="font-extrabold text-sm sm:text-base">${escapeHtml(p.name)}</h3>
+                                <span class="font-extrabold text-xs sm:text-sm text-emerald-600 dark:text-emerald-400">${Number(p.price || 0).toLocaleString("tr-TR")} ₺</span>
+                            </div>
+                            ${p.phone ? `<div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400"><i class="fa-solid fa-phone mr-1"></i>${escapeHtml(p.phone)}</div>` : ""}
+                            ${p.address ? `<div class="text-[11px] text-slate-500">${escapeHtml(p.address)}</div>` : ""}
+                            ${activeSubs.length ? `<div class="px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] font-bold inline-block">Abonelik: ${activeSubs.map(s => formatSlotRange1300(s.hour)).join(", ")}</div>` : ""}
+                            ${extras.length ? `<div class="flex items-center gap-1.5 flex-wrap pt-1">${extras.map(d => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold"><i class="fa-solid ${escapeHtml(d.icon)} text-emerald-500"></i>${escapeHtml(d.label)}</span>`).join("")}</div>` : ""}
+                        </div>
+                        <div class="px-3.5 sm:px-4 grid grid-cols-4 gap-1.5 sm:gap-2">${slotButtons}</div>
+                    </div>
+                `;
+            }).join("") : `<div class="col-span-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-500">Size tanımlı saha bulunmuyor.</div>`;
+
+            const myPitchIds = new Set(myPitches.map(p => p.id));
+            const twoMonthsAgoMs = Date.now() - TWO_MONTHS_MS;
+            const list = bookings.filter(b => myPitchIds.has(b.pitchId) && (!pitchFilter || b.pitchId === pitchFilter) && bookingStartMs(b) >= twoMonthsAgoMs).sort((a, b) => bookingStartMs(a) - bookingStartMs(b));
+            document.getElementById("bookings-day-count").textContent = `${list.length} kayıt`;
+            document.getElementById("owner-bookings-list").innerHTML = list.length ? list.map(b => {
+                const rel = formatRelativeTimeTR(b.date, b.hour);
+                return `
+                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-bold truncate">${escapeHtml(b.date)} (${escapeHtml(rel)}) • ${escapeHtml(formatSlotRange1300(b.hour))} • ${escapeHtml(b.pitchName)}</div>
+                            <div class="text-[11px] text-slate-500 truncate">${escapeHtml(b.userName || "Üye")} ${b.userPhone ? `• ${escapeHtml(b.userPhone)}` : ""}</div>
+                        </div>
+                        <button type="button" onclick="deleteBookingSlot('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white font-bold shrink-0 transition">İptal</button>
+                    </div>
+                `;
+            }).join("") : `<div class="text-slate-500 py-3 text-center">Rezervasyon bulunmuyor.</div>`;
+        };
+
+        function renderNotificationsSection() {
+            const badge = document.getElementById("owner-notif-badge");
+            badge.textContent = notifications.length ? String(notifications.length) : "";
+            badge.classList.toggle("hidden", !notifications.length);
+            badge.classList.toggle("flex", Boolean(notifications.length));
+            document.getElementById("owner-notifications-list").innerHTML = notifications.length ? notifications.map(n => `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="font-bold">${escapeHtml(n.title || "Bildirim")} <span class="text-[10px] text-slate-400 ml-1">${formatTimeTR(n.createdAt)}</span></div>
+                        <div class="text-[11px] text-slate-500 mt-0.5 break-words">${escapeHtml(n.detail || "")}</div>
+                    </div>
+                    <button type="button" onclick="deleteSingleNotification('${escapeHtml(n.id)}')" class="text-slate-400 hover:text-rose-500 px-1.5"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            `).join("") : `<div class="text-slate-500 py-5 text-center">Bildirim yok.</div>`;
+        }
+
+        window.deleteSingleNotification = async (id) => { await deleteDoc(doc(db, "notifications", id)); };
+        window.clearAllOwnerNotifications = () => {
+            if (!notifications.length) return;
+            openConfirm({ title: "Temizle", message: "Tüm bildirimleri silmek istiyor musunuz?", confirmText: "Sil", onConfirm: async () => { for (const n of notifications) await deleteDoc(doc(db, "notifications", n.id)); } });
+        };
+
+        function refreshMyPitches() {
+            const email = (currentUser.email || "").toLowerCase();
+            myPitches = allPitches.filter(p => (p.ownerId && p.ownerId === currentUser.uid) || (email && (p.ownerEmail || "").toLowerCase() === email));
+            const sel = document.getElementById("filter-pitch");
+            const prev = sel.value;
+            sel.innerHTML = `<option value="">Tüm Tesislerim</option>` + myPitches.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join("");
+            if (prev) sel.value = prev;
+            populateOwnerPitchSelect();
+            renderBookingsSection();
+        }
+
+        function attachOwnerListeners() {
+            cleanupListeners();
+            unsubs.push(onSnapshot(collection(db, "pitches"), (snap) => {
+                allPitches = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                refreshMyPitches();
+            }));
+            unsubs.push(onSnapshot(collection(db, "bookings"), (snap) => {
+                bookings = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderBookingsSection();
+            }));
+            unsubs.push(onSnapshot(collection(db, "notifications"), (snap) => {
+                const myPitchIds = new Set(myPitches.map(p => p.id));
+                const email = (currentUser.email || "").toLowerCase();
+                notifications = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(n => n.forOwner && ((n.ownerId && n.ownerId === currentUser.uid) || (email && (n.ownerEmail || "").toLowerCase() === email) || (n.pitchId && myPitchIds.has(n.pitchId)))).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderNotificationsSection();
+            }));
+        }
+
+        document.getElementById("match-date").value = getToday();
+        syncOwnerDateBar();
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) { window.location.replace(LOGIN_PAGE); return; }
+            const snap = await getDoc(doc(db, "users", user.uid));
+            const data = snap.exists() ? (snap.data() || {}) : {};
+            const role = String(data.role || "").toLowerCase();
+            if (!["owner", "founder", "admin"].has(role)) { document.getElementById("access-lock-screen").classList.remove("hidden"); return; }
+            document.getElementById("access-lock-screen").classList.add("hidden");
+            currentUser = {
+                uid: user.uid,
+                name: sanitizeText(data.name || user.displayName || "İşletme", 80),
+                email: (user.email || data.email || "").toLowerCase(),
+                phone: sanitizeText(data.phone || "", 20),
+                photo: data.photo || user.photoURL || ""
+            };
+            syncOwnerUI();
+            attachOwnerListeners();
+        });
+
+        window.confirmLogout = () => openConfirm({ title: "Çıkış Yap", message: "Çıkış yapmak istediğinize emin misiniz?", confirmText: "Çıkış Yap", onConfirm: async () => { cleanupListeners(); try { await signOut(auth); } catch (_) {} window.location.replace(LOGIN_PAGE); } });
+    </script>
+</body>
+</html>
