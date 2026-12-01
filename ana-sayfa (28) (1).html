@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hangi Saha</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'media' }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        html { scroll-behavior: smooth; }
+        body { transition: background-color 0.2s, color 0.2s; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen">
+
+    <!-- KİLİT EKRANI -->
+    <div id="access-lock-screen" class="hidden fixed inset-0 z-[110] bg-slate-950 flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-slate-900 border border-rose-500/40 rounded-2xl p-5 text-center space-y-3 shadow-2xl">
+            <div class="w-10 h-10 mx-auto rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center text-base">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h2 id="access-lock-title" class="text-sm font-extrabold text-white">Erişim Engellendi</h2>
+            <p id="access-lock-message" class="text-xs text-slate-300 leading-relaxed"></p>
+            <button type="button" onclick="confirmLogout()" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">
+                <i class="fa-solid fa-right-from-bracket mr-1"></i> Giriş Ekranına Dön
+            </button>
+        </div>
+    </div>
+
+    <!-- ÜST BAR -->
+    <header class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <a href="#top" onclick="resetHomeView(event)" class="flex items-center gap-2 group min-w-0">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-sm sm:text-base shadow-sm group-hover:scale-105 transition shrink-0">
+                    <i class="fa-solid fa-futbol"></i>
+                </div>
+                <span class="text-base sm:text-lg font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 truncate">HANGİ SAHA</span>
+                <span class="hidden sm:inline-flex text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-500/30 shrink-0">
+                    Üye
+                </span>
+            </a>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 relative shrink-0">
+                <a href="yardim.html" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-circle-question text-emerald-500 text-xs"></i>
+                    <span class="hidden md:inline">Yardım</span>
+                </a>
+
+                <button id="guest-login-btn" onclick="goToLoginPage()" class="hidden px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] sm:text-xs font-extrabold flex items-center gap-1 transition">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Giriş</span>
+                </button>
+
+                <button id="notif-btn" onclick="openSingleDrawer('notifications')" class="relative px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+                    <i id="notif-bell-icon" class="fa-solid fa-bell text-amber-500 text-xs"></i>
+                    <span class="hidden md:inline">Bildirimler</span>
+                    <span id="user-notif-badge" class="hidden min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold items-center justify-center"></span>
+                </button>
+
+                <button id="corner-menu-btn" onclick="toggleCornerMenu(event)" class="flex items-center gap-1.5 pl-1.5 pr-2 sm:pl-2 sm:pr-3 py-1 sm:py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition">
+                    <img id="header-avatar" src="https://ui-avatars.com/api/?name=Uye&background=10b981&color=020617" alt="" referrerpolicy="no-referrer" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-cover border border-emerald-500">
+                    <span id="header-name" class="text-xs font-bold max-w-[100px] truncate hidden sm:inline">Üye</span>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-slate-500 dark:text-slate-400"></i>
+                </button>
+
+                <div id="corner-dropdown" onclick="event.stopPropagation()" class="hidden absolute right-0 top-12 w-80 max-w-[92vw] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-3 space-y-2.5 z-50 max-h-[82vh] overflow-y-auto">
+                    <div class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 dark:bg-slate-950/60">
+                        <img id="menu-avatar" onclick="openPhotoPreview(this.src, document.getElementById('menu-name').textContent)" src="https://ui-avatars.com/api/?name=Uye&background=10b981&color=020617" alt="" referrerpolicy="no-referrer" class="w-10 h-10 rounded-full object-cover border border-emerald-500 cursor-pointer hover:opacity-85 transition shrink-0">
+                        <div class="min-w-0">
+                            <div id="menu-name" class="text-xs font-bold truncate">Üye</div>
+                            <div id="menu-email" class="text-[11px] text-slate-500 truncate"></div>
+                        </div>
+                    </div>
+
+                    <button id="menu-profile-btn" onclick="openSingleDrawer('profile')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        <span class="flex items-center gap-2.5"><i class="fa-solid fa-user-pen text-emerald-500 w-4"></i> <span>Profil Bilgileri</span></span>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                    </button>
+
+                    <a href="yardim.html" class="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        <span class="flex items-center gap-2.5"><i class="fa-solid fa-circle-question text-sky-500 w-4"></i> <span>Yardım ve Kurallar</span></span>
+                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-400"></i>
+                    </a>
+
+                    <div id="dropdown-bookings-section" class="border-t border-slate-200 dark:border-slate-800 pt-2 space-y-1.5">
+                        <div class="px-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+                            <span>Rezervasyonlarım</span>
+                            <span id="dropdown-bookings-count" class="text-emerald-500">0</span>
+                        </div>
+                        <div id="dropdown-bookings-list" class="space-y-1.5"></div>
+                    </div>
+
+                    <div class="border-t border-slate-200 dark:border-slate-800 pt-2">
+                        <button id="dropdown-auth-btn" onclick="confirmLogout()" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">
+                            <i class="fa-solid fa-right-from-bracket mr-1"></i> Çıkış Yap
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SABİT ÜST TARİH & REZERVASYON ÇUBUĞU -->
+        <div id="sticky-top-date-bar" class="bg-slate-100/95 dark:bg-slate-900/95 border-t border-slate-200 dark:border-slate-800 px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs">
+            <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2 font-bold">
+                    <i class="fa-regular fa-calendar text-emerald-500"></i>
+                    <span>Seçili Tarih:</span>
+                    <span id="sticky-active-date-label" class="font-extrabold text-emerald-600 dark:text-emerald-400">-</span>
+                </div>
+                <div id="selected-booking-ticker-rows" class="flex items-center gap-2 flex-wrap"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- HESAP SİLME BANNERI -->
+    <div id="deletion-pending-banner" class="hidden max-w-6xl mx-auto px-3 sm:px-4 pt-3">
+        <div class="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 text-xs font-semibold flex items-center justify-between gap-2.5 flex-wrap">
+            <span id="deletion-pending-banner-text"></span>
+            <button type="button" onclick="cancelAccountDeletion()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition shrink-0">
+                İptal Et
+            </button>
+        </div>
+    </div>
+
+    <!-- MİSAFİR BANNERI -->
+    <div id="guest-login-banner" class="hidden max-w-6xl mx-auto px-3 sm:px-4 pt-3">
+        <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center justify-between gap-2.5 flex-wrap">
+            <span>Rezervasyon oluşturmak ve bildirimleri görmek için giriş yapın.</span>
+            <button onclick="goToLoginPage()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition">
+                Giriş Yap
+            </button>
+        </div>
+    </div>
+
+    <main id="top" class="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
+        <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 space-y-2.5 sm:space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-3">
+                <div>
+                    <label class="block text-[10px] sm:text-[11px] font-semibold text-slate-500 mb-1">Gün</label>
+                    <input type="date" id="match-date" onchange="handleDateChange(this.value)" class="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-[11px] sm:text-xs outline-none focus:border-emerald-500">
+                </div>
+
+                <div class="relative">
+                    <label class="block text-[10px] sm:text-[11px] font-semibold text-slate-500 mb-1">Saat Aralığı</label>
+                    <button type="button" id="slot-range-multi-btn" onclick="toggleSlotRangeMultiDropdown(event)" class="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-[11px] sm:text-xs text-left flex items-center justify-between gap-1.5 outline-none focus:border-emerald-500">
+                        <span id="slot-range-multi-label" class="truncate">Tüm Saatler</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="slot-range-multi-dropdown" onclick="event.stopPropagation()" class="hidden absolute left-0 right-0 top-14 sm:top-16 z-30 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl p-2 max-h-60 overflow-y-auto space-y-1">
+                        <div id="slot-range-multi-options" class="flex flex-col space-y-1"></div>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <label class="block text-[10px] sm:text-[11px] font-semibold text-slate-500 mb-1">Tesisler</label>
+                    <button type="button" id="pitch-multi-btn" onclick="togglePitchMultiDropdown(event)" class="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-[11px] sm:text-xs text-left flex items-center justify-between gap-1.5 outline-none focus:border-emerald-500">
+                        <span id="pitch-multi-label" class="truncate">Tüm Tesisler</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 shrink-0"></i>
+                    </button>
+                    <div id="pitch-multi-dropdown" onclick="event.stopPropagation()" class="hidden absolute left-0 right-0 top-14 sm:top-16 z-30 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl p-2 max-h-56 overflow-y-auto space-y-1">
+                        <div id="pitch-multi-options" class="space-y-1"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] sm:text-[11px] font-semibold text-slate-500 mb-1">Maks. Ücret</label>
+                    <input type="number" id="filter-max-price" min="0" step="50" oninput="renderAll()" placeholder="Maks. ücret" class="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-[11px] sm:text-xs outline-none focus:border-emerald-500">
+                </div>
+
+                <div>
+                    <label class="block text-[10px] sm:text-[11px] font-semibold text-slate-500 mb-1">Saha / Adres</label>
+                    <div class="relative flex items-center">
+                        <input type="text" id="filter-search" oninput="renderAll()" placeholder="Tesis veya adres..." class="w-full pl-2.5 sm:pl-3 pr-7 py-1.5 sm:py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-[11px] sm:text-xs outline-none focus:border-emerald-500">
+                        <button type="button" onclick="clearSearchInput()" class="hidden id-clear-search-btn absolute right-2 w-5 h-5 rounded-full text-slate-400 hover:text-rose-500 flex items-center justify-center text-xs">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-0.5 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
+                    <div id="selected-slot-ranges-chips" class="flex items-center gap-1.5 flex-wrap"></div>
+                    <div id="selected-pitches-chips" class="flex items-center gap-1.5 flex-wrap"></div>
+                </div>
+                <button type="button" onclick="clearAllFilters()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-[11px] sm:text-xs font-bold transition">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> Filtreyi Temizle
+                </button>
+            </div>
+        </section>
+
+        <div id="pitches-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5"></div>
+    </main>
+
+    <!-- YAN ÇEKMECE -->
+    <div id="side-drawer-overlay" onclick="closeSideDrawer()" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs"></div>
+    <aside id="side-drawer" onclick="event.stopPropagation()" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-200 flex flex-col">
+        <div class="px-4 sm:px-5 h-14 sm:h-16 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <h3 id="drawer-title" class="text-sm font-extrabold">Profil Bilgileri</h3>
+            <button onclick="closeSideDrawer()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-xs">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 text-xs">
+            <div id="drawer-page-profile" class="hidden space-y-5">
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2.5">
+                    <div>
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Üye Puanı</div>
+                        <div id="trust-score-title" class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">100 / 100</div>
+                        <div id="trust-score-sub" class="text-[11px] text-slate-500 mt-0.5"></div>
+                    </div>
+                    <span id="trust-badge" class="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-extrabold text-[11px]">
+                        Güvenilir Üye
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <img id="drawer-avatar-preview" onclick="openPhotoPreview(this.src, document.getElementById('drawer-profile-name').textContent)" src="" alt="" referrerpolicy="no-referrer" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover border-2 border-emerald-500 cursor-pointer hover:opacity-85 transition shrink-0">
+                    <div class="space-y-2 flex-1 min-w-0">
+                        <div class="font-bold text-sm truncate" id="drawer-profile-name">Üye</div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-bold hover:bg-emerald-500/25 transition">
+                                Fotoğraf Seç
+                                <input type="file" id="profile-photo-file-input" accept="image/jpeg,image/png,image/webp,image/gif" onchange="openCropModalForFile(event)" class="hidden">
+                            </label>
+                            <button type="button" onclick="useGooglePhoto()" class="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold hover:opacity-80 transition">
+                                Google Fotoğrafı
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <form onsubmit="saveUserProfile(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Ad Soyad</label>
+                        <input type="text" id="prof-name" required maxlength="80" oninput="scheduleAutoSaveProfile()" onblur="flushAutoSaveProfile()" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-[11px] font-semibold text-slate-500">Telefon Numarası</label>
+                            <span id="phone-verified-status" class="text-[10px] font-bold text-slate-400"></span>
+                        </div>
+                        <input type="tel" id="prof-phone" maxlength="20" placeholder="05XX XXX XX XX" oninput="scheduleAutoSaveProfile()" onblur="flushAutoSaveProfile()" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500">
+                    </div>
+                    <button type="submit" id="btn-save-profile" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition">
+                        Kaydet
+                    </button>
+                </form>
+
+                <div class="space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
+                    <div class="font-extrabold uppercase tracking-wider text-[11px] text-slate-500">Rezervasyonlarım</div>
+                    <div id="profile-bookings-list" class="space-y-2"></div>
+
+                    <button type="button" id="btn-toggle-past-bookings" onclick="togglePastBookingsList()" class="w-full py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-[11px] flex items-center justify-between transition">
+                        <span>Geçmiş rezervasyonları gör</span>
+                        <span id="past-bookings-count" class="px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-900 text-[10px]">0</span>
+                    </button>
+
+                    <div id="profile-past-bookings-list" class="hidden space-y-2 pt-1"></div>
+                </div>
+
+                <div class="space-y-2.5 pt-3 border-t border-slate-200 dark:border-slate-800">
+                    <div class="font-extrabold uppercase tracking-wider text-[11px] text-rose-500">Hesap İşlemleri</div>
+                    <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2.5">
+                        <button type="button" id="btn-delete-account" onclick="confirmRequestMemberAccountDeletion()" class="w-full py-2.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 font-extrabold hover:bg-rose-600 hover:text-white transition">
+                            Hesabı Sil
+                        </button>
+                        <div id="delete-account-pending-panel" class="hidden space-y-2">
+                            <div id="delete-account-pending-text" class="text-[11px] text-amber-600 dark:text-amber-300 font-semibold"></div>
+                            <button type="button" onclick="cancelAccountDeletion()" class="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition">
+                                Hesabı Silmeyi İptal Et
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="drawer-page-notifications" class="hidden space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold uppercase tracking-wider text-[11px] text-slate-500">Bildirimler</span>
+                    <button type="button" onclick="confirmClearAllMyNotifications()" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 hover:text-rose-500 text-[11px] font-bold transition">
+                        Temizle
+                    </button>
+                </div>
+                <div id="my-notifications-list" class="space-y-2"></div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- KIRPMA MODALI -->
+    <div id="photo-crop-modal" onclick="closePhotoCropModal()" class="hidden fixed inset-0 z-[105] bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3.5 shadow-2xl text-xs">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-sm">Fotoğrafı Kaydır ve Kırp</h3>
+                <button type="button" onclick="closePhotoCropModal()" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="flex justify-center">
+                <div id="crop-viewport" class="relative w-52 h-52 rounded-full overflow-hidden border-2 border-emerald-500 bg-slate-950 cursor-grab active:cursor-grabbing select-none touch-none">
+                    <img id="crop-target-img" src="" alt="" draggable="false" class="absolute top-1/2 left-1/2 max-w-none select-none pointer-events-none">
+                </div>
+            </div>
+            <div class="space-y-1">
+                <div class="flex justify-between text-[11px] text-slate-500">
+                    <span>Yakınlaştırma</span>
+                    <span id="crop-zoom-label">1.0x</span>
+                </div>
+                <input type="range" id="crop-zoom-slider" min="1" max="3" step="0.05" value="1" oninput="updateCropZoom(this.value)" class="w-full accent-emerald-500">
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closePhotoCropModal()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">Vazgeç</button>
+                <button type="button" onclick="applyCroppedPhoto()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold">Kırp ve Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- UYARI MODALI -->
+    <div id="alert-popup-modal" onclick="closeAlertPopup()" class="hidden fixed inset-0 z-[105] bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="w-full max-w-sm bg-white dark:bg-slate-900 border-2 border-rose-500/70 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-2xl text-xs">
+            <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-extrabold text-sm">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <span id="alert-popup-title">Bildirim</span>
+                </div>
+                <button onclick="closeAlertPopup()" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="alert-popup-body" class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-800 dark:text-rose-200 font-semibold leading-relaxed"></div>
+            <div class="flex justify-end">
+                <button onclick="closeAlertPopup()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs">Tamam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOTOĞRAF ÖNİZLEME -->
+    <div id="photo-preview-modal" onclick="closePhotoPreview()" class="hidden fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-6">
+        <div onclick="event.stopPropagation()" class="relative flex flex-col items-center justify-center gap-4">
+            <div id="photo-preview-stage" class="flex items-center justify-center gap-3"></div>
+            <button type="button" onclick="closePhotoPreview()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xs transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- REZERVASYON TÜRÜ SEÇİMİ -->
+    <div id="booking-type-modal" onclick="closeBookingTypeModal()" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-2xl">
+            <h3 class="text-sm font-extrabold">Rezervasyon Seçeneği</h3>
+            <div id="booking-type-info" class="text-xs text-slate-500 bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1"></div>
+            <div class="grid grid-cols-2 gap-2">
+                <button id="btn-single-booking" class="py-2 px-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition">
+                    Tek seferlik
+                </button>
+                <button id="btn-weekly-booking" class="py-2 px-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition">
+                    Abone
+                </button>
+            </div>
+            <button onclick="closeBookingTypeModal()" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-xs">
+                Vazgeç
+            </button>
+        </div>
+    </div>
+
+    <!-- ONAY PENCERESİ -->
+    <div id="confirm-dialog" onclick="closeConfirmDialog()" class="hidden fixed inset-0 z-[105] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-2xl text-xs">
+            <h3 id="confirm-title" class="text-sm font-extrabold">Onay</h3>
+            <div id="confirm-body" class="text-slate-600 dark:text-slate-300 space-y-2.5 bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800 leading-relaxed"></div>
+            <div id="confirm-extra-actions" class="hidden space-y-2"></div>
+            <div class="flex items-center justify-end gap-2 flex-wrap">
+                <button id="confirm-cancel-btn" onclick="closeConfirmDialog()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-xs">
+                    Vazgeç
+                </button>
+                <button id="confirm-proceed-btn" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-950 border border-slate-300 font-extrabold text-xs transition">
+                    Onaylıyorum
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore, collection, doc, setDoc, getDoc, deleteDoc, addDoc, onSnapshot, runTransaction
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const DEFAULT_HOURS = ["16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"];
+        const LOGIN_PAGE = "index.html";
+        const EXPECTED_ROLE = "user";
+        const PRIVILEGED_ROLES = new Set(["owner", "founder", "admin"]);
+        const DELETION_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
+        const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+        const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
+        const TWO_MONTHS_MS = 60 * 24 * 60 * 60 * 1000;
+        const MAX_PHOTO_SLOTS = 5;
+        const SWIPE_THRESHOLD_RATIO = 0.30;
+        const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+
+        const CONTRACT_SUMMARY = "Rezervasyon iptalleri rezervasyon saatinizden 24 saat önce yapılmalıdır.";
+        const CONTRACT_FULL_TEXT = [
+            "24 saat öncesinde ücretsiz iptal edebilirsiniz veya rezervasyon değiştirebilirsiniz.",
+            "3 saat öncesinde bir kez iptal edebilir veya rezervasyon değiştirebilirsiniz. Bunu 1 ay içerisinde tekrar yapamazsınız, aksi takdirde saha ücretinin %20'si işletmeye tediye edilmelidir.",
+            "3 saat içinde iptal etmeniz veya hiç etmemeniz durumunda saha ücretinin %20'si işletmeye tediye edilmelidir.",
+            "1 ay içerisinde birden fazla tekrar eden uygunsuzluk sonucunda hesabınız 1 yıl boyunca askıya alınır."
+        ].join("\n\n");
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB1-9hGJqxAwfGhLMDAdlkG9PcuojxP0ag",
+            authDomain: "hangi-saha.firebaseapp.com",
+            projectId: "hangi-saha",
+            storageBucket: "hangi-saha.firebasestorage.app",
+            messagingSenderId: "155728012356",
+            appId: "1:155728012356:web:3b04ae7d8bd6f0f607c811",
+            measurementId: "G-STXB4852BF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // FOTOĞRAF ÖN YÜKLEME VE ÖNBELLEK (ÖNCEKİ & SONRAKİ ÖNCELİKLİ, SONRA SIRAYLA)
+        const preloadedImageCache = new Map();
+        const queuedPreloadUrls = new Set();
+
+        function preloadSingleUrl(url) {
+            if (!isSafeImageSrc(url)) return;
+            if (preloadedImageCache.has(url) || queuedPreloadUrls.has(url)) return;
+            queuedPreloadUrls.add(url);
+            const img = new Image();
+            img.decoding = "async";
+            img.onload = () => {
+                preloadedImageCache.set(url, img);
+                queuedPreloadUrls.delete(url);
+            };
+            img.onerror = () => {
+                queuedPreloadUrls.delete(url);
+            };
+            img.src = url;
+        }
+
+        function preloadPitchCarouselNeighbors(photos, activeIdx) {
+            if (!Array.isArray(photos) || !photos.length) return;
+            const len = photos.length;
+            const n = ((activeIdx % len) + len) % len;
+            preloadSingleUrl(photos[n]);
+            if (len > 1) {
+                preloadSingleUrl(photos[(n + 1) % len]);
+                preloadSingleUrl(photos[(n - 1 + len) % len]);
+            }
+            for (let step = 2; step < len; step++) {
+                preloadSingleUrl(photos[(n + step) % len]);
+            }
+        }
+
+        function escapeHtml(val) {
+            return String(val ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function sanitizeText(val, maxLen = 120) {
+            return String(val ?? "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, maxLen);
+        }
+
+        function isValidDateStr(dStr) {
+            return /^\d{4}-\d{2}-\d{2}$/.test(String(dStr || ""));
+        }
+
+        function isValidHourStr(hStr) {
+            return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(hStr || ""));
+        }
+
+        function isSafeImageSrc(src) {
+            const s = String(src || "").trim();
+            if (!s) return false;
+            return /^https?:\/\//i.test(s) || /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(s);
+        }
+
+        function limitRecentPhotos(list, maxCount = MAX_PHOTO_SLOTS) {
+            return (Array.isArray(list) ? list : []).filter(isSafeImageSrc).slice(-maxCount);
+        }
+
+        // (13:00 - 14:00) formatı
+        function formatSlotRange1300(hStr) {
+            const [hh, mm] = String(hStr || "00:00").split(":").map(Number);
+            const sH = Number.isFinite(hh) ? hh : 0;
+            const sM = Number.isFinite(mm) ? mm : 0;
+            const eH = (sH + 1) % 24;
+            return `(${String(sH).padStart(2, "0")}:${String(sM).padStart(2, "0")} - ${String(eH).padStart(2, "0")}:${String(sM).padStart(2, "0")})`;
+        }
+
+        function formatRelativeTimeTR(dateStr, hourStr = "00:00") {
+            const targetMs = getSlotDateTimeMs(dateStr, hourStr);
+            if (!Number.isFinite(targetMs)) return "";
+            const diffMs = Date.now() - targetMs;
+            const absDays = Math.round(Math.abs(diffMs) / (1000 * 60 * 60 * 24));
+            if (absDays === 0) return "bugün";
+            const unit = absDays >= 7 && absDays % 7 === 0 ? `${absDays / 7} hafta` : `${absDays} gün`;
+            return diffMs >= 0 ? `${unit} önce` : `${unit} sonra`;
+        }
+
+        function createGuestUser() {
+            return {
+                uid: "",
+                isAuthenticated: false,
+                name: "Misafir Üye",
+                nickname: "",
+                email: "",
+                phone: "",
+                phoneVerified: false,
+                photo: "",
+                photoHistory: [],
+                originalPhoto: "",
+                googlePhoto: "",
+                customPhoto: false,
+                blocked: false,
+                suspendedUntil: 0,
+                deletionPending: false,
+                deletionRequestedAt: null,
+                deletionScheduledAt: null,
+                violations: [],
+                pitchOrder: []
+            };
+        }
+
+        let currentUser = createGuestUser();
+        let pitches = [];
+        let bookings = [];
+        let selectedPitchIds = [];
+        let selectedSlotRanges = [];
+        let selectedBookingId = "";
+        let carouselIndexes = {};
+        let previewCarousel = { pitchId: "", title: "", photos: [], index: 0 };
+        let showPastBookingsInProfile = false;
+        let expandedSubKeys = new Set();
+
+        let directNotifications = [];
+        let sharedNotifications = [];
+        let myNotifications = [];
+        let dismissedNotifIds = new Set();
+        let seenPopupIds = new Set();
+        let previousMineMap = new Map();
+        let hasLoadedBookings = false;
+        let localSelfCancelled = new Set();
+        let isForcingLogout = false;
+        let isBookingBusy = false;
+        let isCancellingBusy = false;
+        let isSavingProfile = false;
+        let autoSaveProfileTimer = null;
+        let pendingConfirmAction = null;
+        let unsubs = [];
+
+        let cropState = {
+            imgEl: null, natW: 1, natH: 1, baseScale: 1, zoom: 1,
+            offsetX: 0, offsetY: 0, dragging: false, lastX: 0, lastY: 0
+        };
+
+        window.goToLoginPage = () => window.location.replace(LOGIN_PAGE);
+
+        function getToday() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        }
+
+        function addDays(dateStr, days) {
+            const [y, m, d] = String(dateStr).split("-").map(Number);
+            const dt = new Date(y, (m || 1) - 1, d || 1);
+            dt.setDate(dt.getDate() + days);
+            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+        }
+
+        function clampNotBeforeToday(dateStr) {
+            const today = getToday();
+            if (!dateStr || !isValidDateStr(dateStr) || dateStr < today) return today;
+            return dateStr;
+        }
+
+        function formatTimeTR(ts) {
+            if (!ts) return "-";
+            return new Date(ts).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        }
+
+        function getHighResGooglePhotoUrl(url) {
+            const raw = String(url || "").trim();
+            if (!raw || !/^https:\/\//i.test(raw)) return "";
+            return raw.includes("googleusercontent.com") ? raw.replace(/=s\d+(-c)?/g, "=s1024") : raw;
+        }
+
+        function getPitchPhotos(p) {
+            if (!p) return [];
+            if (Array.isArray(p.photos) && p.photos.length) return limitRecentPhotos(p.photos, MAX_PHOTO_SLOTS);
+            if (isSafeImageSrc(p.photo)) return [p.photo];
+            if (Array.isArray(p.images) && p.images.length) return limitRecentPhotos(p.images, MAX_PHOTO_SLOTS);
+            return [];
+        }
+
+        function getSlotDateTimeMs(dateStr, hourStr) {
+            const cleanHour = String(hourStr || "00:00").slice(0, 5);
+            return new Date(`${dateStr}T${cleanHour}:00`).getTime();
+        }
+
+        function isPastSlotTime(dateStr, hourStr) {
+            return getSlotDateTimeMs(dateStr, hourStr) <= Date.now();
+        }
+
+        function isPastBooking(b) {
+            if (!b || !b.date) return false;
+            const today = getToday();
+            if (String(b.date) < today) return true;
+            if (String(b.date) > today) return false;
+            return Date.now() >= getSlotDateTimeMs(b.date, b.hour) + 60 * 60 * 1000;
+        }
+
+        function getMyBookingsSplit() {
+            const twoMonthsAgoMs = Date.now() - TWO_MONTHS_MS;
+            const mine = bookings.filter(b => {
+                if (b.userId !== currentUser.uid) return false;
+                const bMs = getSlotDateTimeMs(b.date, b.hour);
+                return bMs >= twoMonthsAgoMs || !isPastBooking(b);
+            });
+            const active = mine
+                .filter(b => !isPastBooking(b))
+                .sort((a, b) => getSlotDateTimeMs(a.date, a.hour) - getSlotDateTimeMs(b.date, b.hour));
+            const past = mine
+                .filter(b => isPastBooking(b))
+                .sort((a, b) => getSlotDateTimeMs(b.date, b.hour) - getSlotDateTimeMs(a.date, a.hour));
+            return { active, past };
+        }
+
+        function groupMyBookings(list) {
+            const groups = new Map();
+            const out = [];
+            for (const b of list) {
+                if (b.bookingType === "weekly") {
+                    const key = b.seriesId || `${b.pitchId}_${b.hour}_${b.userId}_weekly`;
+                    if (!groups.has(key)) {
+                        const grp = {
+                            ...b,
+                            isSubGroup: true,
+                            subKey: key,
+                            ids: [b.id],
+                            dates: [b.date],
+                            firstDate: b.date,
+                            lastDate: b.date
+                        };
+                        groups.set(key, grp);
+                        out.push(grp);
+                    } else {
+                        const g = groups.get(key);
+                        g.ids.push(b.id);
+                        g.dates.push(b.date);
+                        if (String(b.date) < String(g.firstDate)) g.firstDate = b.date;
+                        if (String(b.date) > String(g.lastDate)) g.lastDate = b.date;
+                    }
+                } else {
+                    out.push({ ...b, isSubGroup: false, ids: [b.id], dates: [b.date] });
+                }
+            }
+            return out;
+        }
+
+        window.toggleSubGroupExpand = (key) => {
+            if (expandedSubKeys.has(key)) expandedSubKeys.delete(key);
+            else expandedSubKeys.add(key);
+            renderProfileBookings();
+            renderDropdownBookings();
+        };
+
+        function getPitchExtraDetails(p) {
+            if (!p) return [];
+            const items = [];
+            if (p.phone) items.push({ icon: "fa-phone", label: p.phone });
+            if (p.hasWc || p.wcNote) items.push({ icon: "fa-restroom", label: p.wcNote ? `WC: ${p.wcNote}` : "WC" });
+            if (p.hasParking || p.parkingNote) items.push({ icon: "fa-square-parking", label: p.parkingNote ? `Otopark: ${p.parkingNote}` : "Otopark" });
+            if (p.hasBath || p.bathNote) items.push({ icon: "fa-shower", label: p.bathNote ? `Banyo: ${p.bathNote}` : "Banyo" });
+            if (Array.isArray(p.extraFeatures)) {
+                p.extraFeatures.filter(Boolean).forEach(feat => items.push({ icon: "fa-circle-check", label: String(feat) }));
+            }
+            return items;
+        }
+
+        function isUserRestricted() {
+            if (!currentUser.isAuthenticated) return false;
+            if (currentUser.blocked === true) return true;
+            if (Number(currentUser.suspendedUntil || 0) > Date.now()) return true;
+            return false;
+        }
+
+        function showAccessLock(title, message) {
+            document.getElementById("access-lock-title").textContent = title;
+            document.getElementById("access-lock-message").textContent = message;
+            document.getElementById("access-lock-screen").classList.remove("hidden");
+        }
+
+        function hideAccessLock() {
+            document.getElementById("access-lock-screen").classList.add("hidden");
+        }
+
+        function cleanupListeners() {
+            unsubs.forEach(fn => { try { fn(); } catch (_) {} });
+            unsubs = [];
+        }
+
+        async function pruneRecordsOlderThanOneYear(records, colName) {
+            const cutoff = Date.now() - ONE_YEAR_MS;
+            const stale = records.filter(r => {
+                const ts = Number(r.createdAt || getSlotDateTimeMs(r.date, r.hour) || 0);
+                return ts > 0 && ts < cutoff && r.id;
+            });
+            for (const item of stale.slice(0, 15)) {
+                try { await deleteDoc(doc(db, colName, item.id)); } catch (_) {}
+            }
+        }
+
+        async function checkPendingGuestBookingMatch(uid, email, phone, name) {
+            const normPhone = String(phone || "").replace(/\D/g, "");
+            const normName = String(name || "").trim().toLowerCase();
+            if (!normPhone && !normName) return;
+
+            const unmatched = bookings.filter(b => {
+                if (!b.userId || !String(b.userId).startsWith("manual_")) return false;
+                const bPhone = String(b.userPhone || "").replace(/\D/g, "");
+                const bName = String(b.userName || "").trim().toLowerCase();
+                return (normPhone && bPhone && normPhone === bPhone) || (normName && bName && normName === bName);
+            });
+            if (!unmatched.length) return;
+            const first = unmatched[0];
+            openSimpleConfirmModal({
+                title: "Önceki Rezervasyon Eşleştirme",
+                message: `${first.userPhone || first.userName || ""} ile eşleşen ${unmatched.length} rezervasyon kaydı hesabınıza bağlansın mı?`,
+                confirmText: "Eşleştir",
+                onConfirm: async () => {
+                    for (const rec of unmatched) {
+                        await setDoc(doc(db, "bookings", rec.id), {
+                            ...rec,
+                            userId: uid,
+                            userEmail: email || rec.userEmail || "",
+                            userPhone: phone || rec.userPhone || "",
+                            userName: name || rec.userName || "",
+                            matchedAt: Date.now()
+                        }, { merge: true });
+                    }
+                }
+            });
+        }
+
+        async function forceLogoutBlocked(msg) {
+            if (isForcingLogout) return;
+            isForcingLogout = true;
+            cleanupListeners();
+            currentUser = createGuestUser();
+            showAccessLock("Erişim Engellendi", msg);
+            try { await signOut(auth); } catch (_) {}
+            setTimeout(() => window.location.replace(LOGIN_PAGE), 900);
+        }
+
+        document.addEventListener("click", () => {
+            document.getElementById("corner-dropdown").classList.add("hidden");
+            document.getElementById("pitch-multi-dropdown").classList.add("hidden");
+            document.getElementById("slot-range-multi-dropdown").classList.add("hidden");
+        });
+
+        window.toggleCornerMenu = (e) => {
+            if (e) e.stopPropagation();
+            document.getElementById("pitch-multi-dropdown").classList.add("hidden");
+            document.getElementById("slot-range-multi-dropdown").classList.add("hidden");
+            const dd = document.getElementById("corner-dropdown");
+            dd.classList.toggle("hidden");
+            if (!dd.classList.contains("hidden")) renderDropdownBookings();
+        };
+
+        window.togglePitchMultiDropdown = (e) => {
+            if (e) e.stopPropagation();
+            document.getElementById("corner-dropdown").classList.add("hidden");
+            document.getElementById("slot-range-multi-dropdown").classList.add("hidden");
+            document.getElementById("pitch-multi-dropdown").classList.toggle("hidden");
+        };
+
+        window.toggleSlotRangeMultiDropdown = (e) => {
+            if (e) e.stopPropagation();
+            document.getElementById("corner-dropdown").classList.add("hidden");
+            document.getElementById("pitch-multi-dropdown").classList.add("hidden");
+            document.getElementById("slot-range-multi-dropdown").classList.toggle("hidden");
+        };
+
+        window.openSingleDrawer = (mode) => {
+            document.getElementById("corner-dropdown").classList.add("hidden");
+            if (mode === "profile" && (!currentUser.isAuthenticated || !currentUser.uid)) {
+                showSmallAlertPopup("Giriş Gerekli", "Profil bilgilerinizi görmek için giriş yapmalısınız.");
+                return;
+            }
+            document.getElementById("drawer-title").textContent = mode === "notifications" ? "Bildirimler" : "Profil Bilgileri";
+            document.getElementById("drawer-page-profile").classList.toggle("hidden", mode !== "profile");
+            document.getElementById("drawer-page-notifications").classList.toggle("hidden", mode !== "notifications");
+            document.getElementById("side-drawer-overlay").classList.remove("hidden");
+            document.getElementById("side-drawer").classList.remove("translate-x-full");
+            if (mode === "profile") {
+                showPastBookingsInProfile = false;
+                document.getElementById("profile-past-bookings-list").classList.add("hidden");
+                renderTrustScoreUI();
+                renderProfileBookings();
+            } else {
+                renderMyNotifications();
+            }
+        };
+
+        window.closeSideDrawer = () => {
+            flushAutoSaveProfile();
+            document.getElementById("side-drawer-overlay").classList.add("hidden");
+            document.getElementById("side-drawer").classList.add("translate-x-full");
+        };
+
+        // YUMUŞAK DÜŞÜŞ, KOLAY YÜKSELİŞ PUAN ROZETİ
+        function computeTrustProfile() {
+            const violations = Array.isArray(currentUser.violations) ? currentUser.violations : [];
+            const recent = violations.filter(v => (Date.now() - Number(v.createdAt || 0)) <= THIRTY_DAYS_MS);
+            const { past } = getMyBookingsSplit();
+            const completedCount = past.length;
+
+            let score = 90 + Math.min(10, completedCount * 2);
+            recent.forEach(v => {
+                if (v.kind === "no_show_or_late_cancel") score -= 12;
+                else if (v.kind === "second_3h_cancel") score -= 8;
+                else if (v.kind === "first_3h_cancel") score -= 4;
+                else score -= 5;
+            });
+            score = Math.max(55, Math.min(100, score));
+
+            if (score >= 85) {
+                return { score, count: recent.length, label: "Güvenilir Üye", cls: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30" };
+            }
+            if (score >= 70) {
+                return { score, count: recent.length, label: "Düzenli Üye", cls: "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30" };
+            }
+            return { score, count: recent.length, label: "Dikkat Edilmeli", cls: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30" };
+        }
+
+        function renderTrustScoreUI() {
+            const tp = computeTrustProfile();
+            document.getElementById("trust-score-title").textContent = `${tp.score} / 100`;
+            document.getElementById("trust-score-sub").textContent = tp.count > 0 ? `${tp.count} son 30 gün kaydı • Düzenli katılımla artar` : "Düzenli katılımla puanınız yükselir";
+            const badge = document.getElementById("trust-badge");
+            badge.className = `px-2.5 py-1 rounded-xl border font-extrabold text-[11px] ${tp.cls}`;
+            badge.textContent = tp.label;
+        }
+
+        // KARUSEL & %30 KAYDIRMA + ÖN YÜKLEME
+        window.slidePitchPhoto = (e, pitchId, delta) => {
+            if (e) e.stopPropagation();
+            const p = pitches.find(x => x.id === pitchId);
+            const photos = getPitchPhotos(p);
+            if (photos.length <= 1) return;
+            const nextIdx = ((carouselIndexes[pitchId] || 0) + delta + photos.length) % photos.length;
+            carouselIndexes[pitchId] = nextIdx;
+            preloadPitchCarouselNeighbors(photos, nextIdx);
+            renderAll();
+        };
+
+        window.handlePitchSwipeStart = (e, pitchId) => {
+            const el = e.currentTarget;
+            const touch = e.touches ? e.touches[0] : e;
+            const imgEl = el.querySelector(".pitch-swipe-img");
+            el.dataset.swipeStartX = String(touch.clientX);
+            el.dataset.swipeStartY = String(touch.clientY);
+            el.dataset.swipeDx = "0";
+            el.dataset.swiped = "0";
+            if (imgEl) imgEl.style.transition = "none";
+        };
+
+        window.handlePitchSwipeMove = (e, pitchId) => {
+            const el = e.currentTarget;
+            if (!el.dataset.swipeStartX) return;
+            const touch = e.touches ? e.touches[0] : e;
+            const dx = touch.clientX - Number(el.dataset.swipeStartX);
+            const dy = touch.clientY - Number(el.dataset.swipeStartY);
+            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 6) {
+                el.dataset.swipeDx = String(dx);
+                const imgEl = el.querySelector(".pitch-swipe-img");
+                if (imgEl) imgEl.style.transform = `translateX(${dx}px)`;
+            }
+        };
+
+        window.handlePitchSwipeEnd = (e, pitchId) => {
+            const el = e.currentTarget;
+            if (!el.dataset.swipeStartX) return;
+            const dx = Number(el.dataset.swipeDx || 0);
+            const width = el.clientWidth || 300;
+            const imgEl = el.querySelector(".pitch-swipe-img");
+            if (imgEl) {
+                imgEl.style.transition = "transform 180ms ease-out";
+                imgEl.style.transform = "translateX(0px)";
+            }
+            if (Math.abs(dx) >= width * SWIPE_THRESHOLD_RATIO) {
+                el.dataset.swiped = "1";
+                slidePitchPhoto(e, pitchId, dx < 0 ? 1 : -1);
+            }
+            delete el.dataset.swipeStartX;
+            delete el.dataset.swipeStartY;
+            delete el.dataset.swipeDx;
+        };
+
+        window.handlePitchPhotoClick = (e, pitchId, startIdx) => {
+            const el = e.currentTarget.closest("[data-swiped]");
+            if (el && el.dataset.swiped === "1") {
+                el.dataset.swiped = "0";
+                return;
+            }
+            openPitchPhotoPreview(pitchId, startIdx);
+        };
+
+        window.openPitchPhotoPreview = (pitchId, startIdx = 0) => {
+            const p = pitches.find(x => x.id === pitchId);
+            const photos = getPitchPhotos(p);
+            if (!photos.length) return;
+            const idx = startIdx % photos.length;
+            preloadPitchCarouselNeighbors(photos, idx);
+            previewCarousel = { pitchId, title: p?.name || "Saha", photos, index: idx };
+            renderPreviewModalContent();
+            document.getElementById("photo-preview-modal").classList.remove("hidden");
+        };
+
+        window.openPhotoPreview = (src, title = "Profil") => {
+            if (!src || !isSafeImageSrc(src)) return;
+            const fullSrc = currentUser.originalPhoto && (src === currentUser.photo || src === currentUser.googlePhoto)
+                ? currentUser.originalPhoto
+                : getHighResGooglePhotoUrl(src) || src;
+            preloadSingleUrl(fullSrc);
+            previewCarousel = { pitchId: "", title, photos: [fullSrc], index: 0 };
+            renderPreviewModalContent();
+            document.getElementById("photo-preview-modal").classList.remove("hidden");
+        };
+
+        function renderPreviewModalContent() {
+            const photos = previewCarousel.photos || [];
+            if (!photos.length) return;
+            const idx = previewCarousel.index % photos.length;
+            preloadPitchCarouselNeighbors(photos, idx);
+            const hasMulti = photos.length > 1;
+            const safeTitle = escapeHtml(previewCarousel.title || "Görsel");
+            const safeSrc = escapeHtml(photos[idx]);
+
+            document.getElementById("photo-preview-stage").innerHTML = `
+                ${hasMulti ? `<button type="button" onclick="stepPreviewPhoto(-1)" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0 transition"><i class="fa-solid fa-chevron-left text-xs"></i></button>` : ""}
+                <div class="w-60 h-60 sm:w-72 sm:h-72 rounded-full overflow-hidden shadow-2xl bg-slate-900 shrink-0">
+                    <img src="${safeSrc}" alt="${safeTitle}" referrerpolicy="no-referrer" class="w-full h-full object-cover">
+                </div>
+                ${hasMulti ? `<button type="button" onclick="stepPreviewPhoto(1)" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0 transition"><i class="fa-solid fa-chevron-right text-xs"></i></button>` : ""}
+            `;
+        }
+
+        window.stepPreviewPhoto = (delta) => {
+            const photos = previewCarousel.photos || [];
+            if (!photos.length) return;
+            previewCarousel.index = (previewCarousel.index + delta + photos.length) % photos.length;
+            renderPreviewModalContent();
+        };
+
+        window.closePhotoPreview = () => {
+            document.getElementById("photo-preview-modal").classList.add("hidden");
+        };
+
+        window.openCropModalForFile = (e) => {
+            if (!currentUser.isAuthenticated || !currentUser.uid) return;
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (!file || !file.type?.startsWith("image/") || file.size > MAX_UPLOAD_BYTES) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const img = new Image();
+                img.onload = () => {
+                    const size = 208;
+                    const natW = img.naturalWidth || 1;
+                    const natH = img.naturalHeight || 1;
+                    const baseScale = Math.max(size / natW, size / natH);
+                    cropState = { imgEl: img, natW, natH, baseScale, zoom: 1, offsetX: 0, offsetY: 0, dragging: false, lastX: 0, lastY: 0 };
+                    document.getElementById("crop-target-img").src = reader.result;
+                    document.getElementById("crop-zoom-slider").value = "1";
+                    applyCropTransform();
+                    document.getElementById("photo-crop-modal").classList.remove("hidden");
+                };
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        function applyCropTransform() {
+            const size = 208;
+            const scale = cropState.baseScale * cropState.zoom;
+            const maxX = Math.max(0, (cropState.natW * scale - size) / 2);
+            const maxY = Math.max(0, (cropState.natH * scale - size) / 2);
+            cropState.offsetX = Math.max(-maxX, Math.min(maxX, cropState.offsetX));
+            cropState.offsetY = Math.max(-maxY, Math.min(maxY, cropState.offsetY));
+            const el = document.getElementById("crop-target-img");
+            el.style.width = `${cropState.natW * scale}px`;
+            el.style.height = `${cropState.natH * scale}px`;
+            el.style.transform = `translate(calc(-50% + ${cropState.offsetX}px), calc(-50% + ${cropState.offsetY}px))`;
+            document.getElementById("crop-zoom-label").textContent = `${cropState.zoom.toFixed(1)}x`;
+        }
+
+        window.updateCropZoom = (val) => {
+            cropState.zoom = Math.max(1, Math.min(3, Number(val) || 1));
+            applyCropTransform();
+        };
+
+        const cropViewport = document.getElementById("crop-viewport");
+        cropViewport.addEventListener("pointerdown", (ev) => {
+            cropState.dragging = true;
+            cropState.lastX = ev.clientX;
+            cropState.lastY = ev.clientY;
+            cropViewport.setPointerCapture(ev.pointerId);
+        });
+        cropViewport.addEventListener("pointermove", (ev) => {
+            if (!cropState.dragging) return;
+            cropState.offsetX += ev.clientX - cropState.lastX;
+            cropState.offsetY += ev.clientY - cropState.lastY;
+            cropState.lastX = ev.clientX;
+            cropState.lastY = ev.clientY;
+            applyCropTransform();
+        });
+        cropViewport.addEventListener("pointerup", () => { cropState.dragging = false; });
+
+        window.applyCroppedPhoto = async () => {
+            if (!cropState.imgEl || !currentUser.uid) return;
+            const size = 208, outSize = 512;
+            const scale = cropState.baseScale * cropState.zoom;
+            const left = (size / 2) + cropState.offsetX - ((cropState.natW * scale) / 2);
+            const top = (size / 2) + cropState.offsetY - ((cropState.natH * scale) / 2);
+            const srcX = Math.max(0, (-left) / scale);
+            const srcY = Math.max(0, (-top) / scale);
+            const srcW = Math.min(cropState.natW - srcX, size / scale);
+            const srcH = Math.min(cropState.natH - srcY, size / scale);
+            const canvas = document.createElement("canvas");
+            canvas.width = outSize; canvas.height = outSize;
+            canvas.getContext("2d").drawImage(cropState.imgEl, srcX, srcY, srcW, srcH, 0, 0, outSize, outSize);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
+            closePhotoCropModal();
+            if (!isSafeImageSrc(dataUrl)) return;
+            const nextHistory = limitRecentPhotos([...(currentUser.photoHistory || []), dataUrl], MAX_PHOTO_SLOTS);
+            currentUser.photo = dataUrl;
+            currentUser.photoHistory = nextHistory;
+            currentUser.originalPhoto = dataUrl;
+            currentUser.customPhoto = true;
+            syncProfileUI();
+            await setDoc(doc(db, "users", currentUser.uid), { photo: dataUrl, photoHistory: nextHistory, originalPhoto: dataUrl, customPhoto: true, updatedAt: Date.now() }, { merge: true });
+        };
+
+        window.closePhotoCropModal = () => document.getElementById("photo-crop-modal").classList.add("hidden");
+
+        function initFilterControls() {
+            const dateInput = document.getElementById("match-date");
+            dateInput.min = getToday();
+            dateInput.removeAttribute("max");
+            if (!dateInput.value) dateInput.value = getToday();
+            dateInput.value = clampNotBeforeToday(dateInput.value);
+            document.getElementById("sticky-active-date-label").textContent = `${dateInput.value} (${formatRelativeTimeTR(dateInput.value, "00:00")})`;
+
+            const hourSet = new Set(DEFAULT_HOURS);
+            pitches.forEach(p => (p.hours || []).forEach(h => { if (isValidHourStr(h)) hourSet.add(h); }));
+            const sortedHours = Array.from(hourSet).sort();
+
+            document.getElementById("slot-range-multi-options").innerHTML = sortedHours.map(h => {
+                const checked = selectedSlotRanges.includes(h) ? "checked" : "";
+                return `
+                    <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-xs">
+                        <input type="checkbox" ${checked} onchange="toggleSlotRangeFilter('${escapeHtml(h)}')" class="rounded border-slate-400">
+                        <span class="font-semibold">${escapeHtml(formatSlotRange1300(h))}</span>
+                    </label>
+                `;
+            }).join("");
+
+            document.getElementById("slot-range-multi-label").textContent = selectedSlotRanges.length === 0
+                ? "Tüm Saatler"
+                : selectedSlotRanges.map(formatSlotRange1300).join(", ");
+
+            document.getElementById("selected-slot-ranges-chips").innerHTML = selectedSlotRanges.map(h => `
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300 font-bold">${escapeHtml(formatSlotRange1300(h))} <button type="button" onclick="toggleSlotRangeFilter('${escapeHtml(h)}')" class="hover:text-rose-500"><i class="fa-solid fa-xmark"></i></button></span>
+            `).join("");
+
+            document.getElementById("pitch-multi-options").innerHTML = pitches.map(p => {
+                const checked = selectedPitchIds.includes(p.id) ? "checked" : "";
+                return `
+                    <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer text-xs">
+                        <input type="checkbox" ${checked} onchange="togglePitchFilter('${escapeHtml(p.id)}')" class="rounded border-slate-400">
+                        <span class="truncate font-semibold">${escapeHtml(p.name)}</span>
+                    </label>
+                `;
+            }).join("");
+
+            document.getElementById("pitch-multi-label").textContent = selectedPitchIds.length === 0
+                ? "Tüm Tesisler"
+                : pitches.filter(p => selectedPitchIds.includes(p.id)).map(p => p.name).join(", ");
+
+            document.getElementById("selected-pitches-chips").innerHTML = selectedPitchIds.map(id => {
+                const p = pitches.find(x => x.id === id);
+                if (!p) return "";
+                return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">${escapeHtml(p.name)} <button type="button" onclick="togglePitchFilter('${escapeHtml(id)}')" class="hover:text-rose-500"><i class="fa-solid fa-xmark"></i></button></span>`;
+            }).join("");
+        }
+
+        window.toggleSlotRangeFilter = (hourStr) => {
+            selectedSlotRanges = selectedSlotRanges.includes(hourStr)
+                ? selectedSlotRanges.filter(h => h !== hourStr)
+                : [...selectedSlotRanges, hourStr];
+            initFilterControls();
+            renderAll();
+        };
+
+        window.togglePitchFilter = (pitchId) => {
+            selectedPitchIds = selectedPitchIds.includes(pitchId)
+                ? selectedPitchIds.filter(id => id !== pitchId)
+                : [...selectedPitchIds, pitchId];
+            initFilterControls();
+            renderAll();
+        };
+
+        window.handleDateChange = (val) => {
+            const clamped = clampNotBeforeToday(val);
+            document.getElementById("match-date").value = clamped;
+            document.getElementById("sticky-active-date-label").textContent = `${clamped} (${formatRelativeTimeTR(clamped, "00:00")})`;
+            renderAll();
+        };
+
+        window.clearSearchInput = () => {
+            document.getElementById("filter-search").value = "";
+            renderAll();
+        };
+
+        window.clearAllFilters = () => {
+            const today = getToday();
+            document.getElementById("match-date").value = today;
+            document.getElementById("sticky-active-date-label").textContent = `${today} (${formatRelativeTimeTR(today, "00:00")})`;
+            selectedSlotRanges = [];
+            document.getElementById("filter-max-price").value = "";
+            document.getElementById("filter-search").value = "";
+            selectedPitchIds = [];
+            initFilterControls();
+            renderAll();
+        };
+
+        function isRedNotification(n) {
+            if (!n) return false;
+            return n.red === true || n.severity === "critical" || ["violation", "no_show", "booking_cancelled_by_other", "booking_changed_by_other", "account_suspended"].includes(n.type);
+        }
+
+        function refreshNotificationsUI() {
+            if (!currentUser.isAuthenticated || !currentUser.uid) {
+                myNotifications = [];
+                updateNotifBadge();
+                renderMyNotifications();
+                return;
+            }
+            const map = new Map();
+            [...directNotifications, ...sharedNotifications].forEach(n => {
+                if (!n || !n.id || dismissedNotifIds.has(n.id)) return;
+                map.set(n.notifKey || n.id, n);
+            });
+            myNotifications = Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            myNotifications.forEach(n => {
+                if (isRedNotification(n) && !seenPopupIds.has(n.id) && (Date.now() - Number(n.createdAt || 0)) < 120000) {
+                    seenPopupIds.add(n.id);
+                    showSmallAlertPopup(n.title || "Bildirim", n.detail || "");
+                }
+            });
+            updateNotifBadge();
+            renderMyNotifications();
+        }
+
+        function updateNotifBadge() {
+            const badge = document.getElementById("user-notif-badge");
+            const bell = document.getElementById("notif-bell-icon");
+            const cnt = currentUser.isAuthenticated ? myNotifications.length : 0;
+            const hasRed = currentUser.isAuthenticated && myNotifications.some(isRedNotification);
+            if (cnt <= 0) {
+                badge.textContent = "";
+                badge.classList.add("hidden");
+                badge.classList.remove("flex");
+            } else {
+                badge.textContent = String(cnt);
+                badge.classList.remove("hidden");
+                badge.classList.add("flex");
+            }
+            bell.className = hasRed ? "fa-solid fa-bell text-rose-500 text-xs" : "fa-solid fa-bell text-amber-500 text-xs";
+        }
+
+        window.confirmDeleteSingleNotification = (e, notifId) => {
+            if (e) e.stopPropagation();
+            if (!currentUser.isAuthenticated || !currentUser.uid || !notifId) return;
+            openSimpleConfirmModal({
+                title: "Bildirimi Sil",
+                message: "Bu bildirimi silmek istediğinize emin misiniz?",
+                confirmText: "Sil",
+                onConfirm: async () => {
+                    dismissedNotifIds.add(notifId);
+                    directNotifications = directNotifications.filter(n => n.id !== notifId);
+                    sharedNotifications = sharedNotifications.filter(n => n.id !== notifId);
+                    refreshNotificationsUI();
+                    try { await deleteDoc(doc(db, "users", currentUser.uid, "notifications", notifId)); } catch (_) {}
+                }
+            });
+        };
+
+        window.confirmClearAllMyNotifications = () => {
+            if (!currentUser.isAuthenticated || !currentUser.uid || !myNotifications.length) return;
+            openSimpleConfirmModal({
+                title: "Bildirimleri Temizle",
+                message: "Tüm bildirimleri temizlemek istediğinize emin misiniz?",
+                confirmText: "Temizle",
+                onConfirm: async () => {
+                    const toDel = [...myNotifications];
+                    toDel.forEach(n => dismissedNotifIds.add(n.id));
+                    directNotifications = [];
+                    sharedNotifications = [];
+                    myNotifications = [];
+                    refreshNotificationsUI();
+                    for (const item of toDel) {
+                        if (item.id) { try { await deleteDoc(doc(db, "users", currentUser.uid, "notifications", item.id)); } catch (_) {} }
+                    }
+                }
+            });
+        };
+
+        function renderMyNotifications() {
+            const el = document.getElementById("my-notifications-list");
+            if (!el) return;
+            if (!currentUser.isAuthenticated || !currentUser.uid) {
+                el.innerHTML = `<div class="text-slate-500 text-center py-6">Giriş yapın.</div>`;
+                return;
+            }
+            if (!myNotifications.length) {
+                el.innerHTML = `<div class="text-slate-500 text-center py-6">Bildirim yok.</div>`;
+                return;
+            }
+            el.innerHTML = myNotifications.map(n => {
+                const red = isRedNotification(n);
+                return `
+                    <div class="p-3 rounded-xl border ${red ? "bg-rose-500/10 border-rose-500/45 text-rose-800 dark:text-rose-200" : "bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800"} flex items-start justify-between gap-2">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="${red ? "font-extrabold text-rose-600 dark:text-rose-400" : "font-bold"}">${escapeHtml(n.title || "Bildirim")}</span>
+                                <span class="text-[10px] text-slate-400 shrink-0">${formatTimeTR(n.createdAt)}</span>
+                            </div>
+                            <div class="text-[11px] mt-0.5 break-words ${red ? "" : "text-slate-500"}">${escapeHtml(n.detail || "")}</div>
+                        </div>
+                        <button type="button" onclick="confirmDeleteSingleNotification(event, '${escapeHtml(n.id)}')" class="w-6 h-6 rounded-lg hover:bg-rose-500/20 text-slate-400 hover:text-rose-500 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-xmark text-xs"></i>
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function showSmallAlertPopup(title, message) {
+            document.getElementById("alert-popup-title").textContent = sanitizeText(title, 80) || "Bildirim";
+            document.getElementById("alert-popup-body").textContent = sanitizeText(message, 400) || "";
+            document.getElementById("alert-popup-modal").classList.remove("hidden");
+        }
+
+        window.closeAlertPopup = () => document.getElementById("alert-popup-modal").classList.add("hidden");
+
+        function renderSelectedBookingTicker() {
+            const rowsEl = document.getElementById("selected-booking-ticker-rows");
+            const dateVal = document.getElementById("match-date").value || getToday();
+            document.getElementById("sticky-active-date-label").textContent = `${dateVal} (${formatRelativeTimeTR(dateVal, "00:00")})`;
+
+            if (!currentUser.isAuthenticated || !currentUser.uid) {
+                rowsEl.innerHTML = "";
+                return;
+            }
+            const { active } = getMyBookingsSplit();
+            if (!active.length) {
+                rowsEl.innerHTML = "";
+                return;
+            }
+
+            rowsEl.innerHTML = active.map(bk => {
+                const kindLabel = bk.bookingType === "weekly" ? "Abone" : "Tek seferlik";
+                const rel = formatRelativeTimeTR(bk.date, bk.hour);
+                return `
+                    <div class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-emerald-600 text-white font-bold">
+                        <span class="truncate">${escapeHtml(bk.pitchName)} • ${escapeHtml(bk.date)} (${escapeHtml(rel)}) • ${escapeHtml(formatSlotRange1300(bk.hour))} • ${kindLabel}</span>
+                        <button type="button" onclick="showBookingOnPage('${escapeHtml(bk.id)}')" class="px-2 py-0.5 rounded bg-slate-950/30 hover:bg-slate-950/50 text-white text-[10px] font-extrabold shrink-0">
+                            Göster
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        window.showBookingOnPage = (bookingId) => {
+            const { active } = getMyBookingsSplit();
+            const found = active.find(b => b.id === bookingId) || active[0];
+            if (!found) return;
+            selectedBookingId = found.id;
+            if (found.date && isValidDateStr(found.date)) {
+                const safeDate = clampNotBeforeToday(found.date);
+                document.getElementById("match-date").value = safeDate;
+                document.getElementById("sticky-active-date-label").textContent = `${safeDate} (${formatRelativeTimeTR(safeDate, found.hour)})`;
+                renderAll();
+            }
+            if (found.pitchId) {
+                const card = document.getElementById(`pitch-card-${found.pitchId}`);
+                if (card) {
+                    card.scrollIntoView({ behavior: "smooth", block: "center" });
+                    card.classList.add("ring-2", "ring-emerald-500");
+                    setTimeout(() => card.classList.remove("ring-2", "ring-emerald-500"), 1600);
+                }
+            }
+        };
+
+        function openSimpleConfirmModal({ title, message, confirmText = "Onaylıyorum", onConfirm }) {
+            const proceedBtn = document.getElementById("confirm-proceed-btn");
+            proceedBtn.disabled = false;
+            proceedBtn.className = "px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs transition";
+            proceedBtn.textContent = confirmText;
+            document.getElementById("confirm-title").textContent = title;
+            document.getElementById("confirm-body").innerHTML = `<div class="font-semibold text-slate-800 dark:text-slate-100">${escapeHtml(message)}</div>`;
+            document.getElementById("confirm-extra-actions").classList.add("hidden");
+            document.getElementById("confirm-cancel-btn").textContent = "Vazgeç";
+            pendingConfirmAction = onConfirm;
+            proceedBtn.onclick = async () => {
+                const fn = pendingConfirmAction;
+                closeConfirmDialog();
+                if (fn) await fn();
+            };
+            document.getElementById("confirm-dialog").classList.remove("hidden");
+        }
+
+        function openContractConfirmModal({ title, summaryHeader, onProceed }) {
+            const proceedBtn = document.getElementById("confirm-proceed-btn");
+            proceedBtn.disabled = true;
+            proceedBtn.className = "px-3.5 py-2 rounded-xl bg-slate-300 text-slate-500 font-extrabold text-xs cursor-not-allowed transition";
+            proceedBtn.textContent = "Onaylıyorum";
+            document.getElementById("confirm-title").textContent = title;
+            document.getElementById("confirm-body").innerHTML = `
+                <div class="font-bold text-slate-900 dark:text-slate-100">${escapeHtml(summaryHeader)}</div>
+                <div class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-200 font-bold">${escapeHtml(CONTRACT_SUMMARY)}</div>
+                <details class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5">
+                    <summary class="cursor-pointer font-extrabold text-emerald-600 dark:text-emerald-400">İptal Sözleşmesi</summary>
+                    <div class="mt-2 whitespace-pre-line text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">${escapeHtml(CONTRACT_FULL_TEXT)}</div>
+                </details>
+                <label class="flex items-start gap-2 pt-1 cursor-pointer select-none">
+                    <input type="checkbox" id="contract-agree-checkbox" class="mt-0.5 rounded border-slate-400">
+                    <span class="font-bold text-slate-800 dark:text-slate-100">Kuralları okudum, onaylıyorum.</span>
+                </label>
+            `;
+            document.getElementById("confirm-extra-actions").classList.add("hidden");
+            document.getElementById("confirm-cancel-btn").textContent = "Vazgeç";
+            pendingConfirmAction = onProceed;
+            setTimeout(() => {
+                const chk = document.getElementById("contract-agree-checkbox");
+                if (chk) {
+                    chk.onchange = () => {
+                        proceedBtn.disabled = !chk.checked;
+                        proceedBtn.className = chk.checked
+                            ? "px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-950 border border-slate-300 font-extrabold text-xs shadow transition"
+                            : "px-3.5 py-2 rounded-xl bg-slate-300 text-slate-500 font-extrabold text-xs cursor-not-allowed transition";
+                    };
+                }
+            }, 0);
+            proceedBtn.onclick = async () => {
+                if (proceedBtn.disabled) return;
+                const fn = pendingConfirmAction;
+                closeConfirmDialog();
+                if (fn) await fn();
+            };
+            document.getElementById("confirm-dialog").classList.remove("hidden");
+        }
+
+        function openCancelChoiceModal(bk, onExecuteCancel) {
+            const isWeekly = bk.bookingType === "weekly";
+            const continuingSeries = isWeekly
+                ? bookings.filter(item => item.userId === bk.userId && item.pitchId === bk.pitchId && item.hour === bk.hour && item.bookingType === "weekly" && String(item.date) >= String(bk.date))
+                : [bk];
+            const hoursLeft = (getSlotDateTimeMs(bk.date, bk.hour) - Date.now()) / (1000 * 60 * 60);
+            const under24h = hoursLeft < 24;
+
+            const proceedBtn = document.getElementById("confirm-proceed-btn");
+            proceedBtn.disabled = false;
+            proceedBtn.className = "px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs transition";
+            proceedBtn.textContent = isWeekly && continuingSeries.length > 1 ? "Bu Tarihi İptal Et" : "İptali Onayla";
+
+            document.getElementById("confirm-title").textContent = "Rezervasyon İptal Onayı";
+            document.getElementById("confirm-body").innerHTML = `
+                <div class="font-bold text-slate-900 dark:text-slate-100">${escapeHtml(bk.pitchName)} • ${escapeHtml(bk.date)} • ${escapeHtml(formatSlotRange1300(bk.hour))}</div>
+                ${under24h ? `<div class="p-2.5 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-700 dark:text-rose-300 font-extrabold">24 saatten az süre (${Math.max(0, hoursLeft).toFixed(1)} saat) kaldı. İptal kuralları geçerlidir.</div>` : `<div class="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-200 font-semibold">${escapeHtml(CONTRACT_SUMMARY)}</div>`}
+            `;
+
+            const extraEl = document.getElementById("confirm-extra-actions");
+            if (isWeekly && continuingSeries.length > 1) {
+                extraEl.classList.remove("hidden");
+                extraEl.innerHTML = `<button type="button" id="btn-cancel-entire-sub" class="w-full py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs transition">Tüm Aboneliği İptal Et (${continuingSeries.length} hafta)</button>`;
+                setTimeout(() => {
+                    const subBtn = document.getElementById("btn-cancel-entire-sub");
+                    if (subBtn) subBtn.onclick = async () => { closeConfirmDialog(); await onExecuteCancel(continuingSeries); };
+                }, 0);
+            } else {
+                extraEl.classList.add("hidden");
+                extraEl.innerHTML = "";
+            }
+
+            document.getElementById("confirm-cancel-btn").textContent = "Vazgeç";
+            proceedBtn.onclick = async () => { closeConfirmDialog(); await onExecuteCancel([bk]); };
+            document.getElementById("confirm-dialog").classList.remove("hidden");
+        }
+
+        window.closeConfirmDialog = () => {
+            document.getElementById("confirm-dialog").classList.add("hidden");
+            document.getElementById("confirm-extra-actions").classList.add("hidden");
+            document.getElementById("confirm-extra-actions").innerHTML = "";
+            pendingConfirmAction = null;
+        };
+
+        window.closeBookingTypeModal = () => document.getElementById("booking-type-modal").classList.add("hidden");
+
+        window.rentSlot = (pitchId, pitchName, district, address, price, date, hour) => {
+            if (!currentUser.isAuthenticated || !currentUser.uid) { goToLoginPage(); return; }
+            if (isUserRestricted()) { showAccessLock("Hesap Kısıtlı", "Hesabınızda kısıtlama bulunuyor."); return; }
+            if (!isValidDateStr(date) || !isValidHourStr(hour) || date < getToday() || isPastSlotTime(date, hour)) {
+                showSmallAlertPopup("Geçersiz Slot", "Geçmiş tarih veya saate rezervasyon yapılamaz.");
+                return;
+            }
+            openContractConfirmModal({
+                title: "Rezervasyon Onayı",
+                summaryHeader: `${pitchName} • ${date} • ${formatSlotRange1300(hour)}`,
+                onProceed: () => {
+                    document.getElementById("booking-type-info").innerHTML = `<div><b>${escapeHtml(pitchName)}</b></div><div>${escapeHtml(date)} • ${escapeHtml(formatSlotRange1300(hour))}</div>`;
+                    document.getElementById("btn-single-booking").onclick = () => { closeBookingTypeModal(); finalizeBooking(pitchId, pitchName, district, address, price, date, hour, "single"); };
+                    document.getElementById("btn-weekly-booking").onclick = () => { closeBookingTypeModal(); finalizeBooking(pitchId, pitchName, district, address, price, date, hour, "weekly"); };
+                    document.getElementById("booking-type-modal").classList.remove("hidden");
+                }
+            });
+        };
+
+        async function finalizeBooking(pitchId, pitchName, district, address, price, date, hour, bookingType) {
+            if (isBookingBusy) return;
+            isBookingBusy = true;
+            try {
+                if (isPastSlotTime(date, hour)) return;
+                const pitchObj = pitches.find(p => p.id === pitchId);
+                const datesList = bookingType === "weekly" ? [0, 7, 14, 21].map(d => addDays(date, d)) : [date];
+                const actionAt = Date.now();
+                const seriesId = bookingType === "weekly" ? `abone_${pitchId}_${actionAt}_${Math.random().toString(36).slice(2, 6)}` : "";
+                const created = [];
+
+                for (const dStr of datesList) {
+                    const slotDocId = `${pitchId}_${dStr}_${hour.replace(":", "")}`;
+                    if (bookings.some(b => b.id === slotDocId)) {
+                        showSmallAlertPopup("Slot Dolu", "Bu saat dilimi az önce alındı.");
+                        return;
+                    }
+                    created.push({
+                        id: slotDocId,
+                        seriesId,
+                        pitchId,
+                        ownerId: pitchObj?.ownerId || "",
+                        ownerEmail: pitchObj?.ownerEmail || "",
+                        pitchName: sanitizeText(pitchName, 100),
+                        district: sanitizeText(district, 60),
+                        address: sanitizeText(address || "", 180),
+                        price: Math.max(0, Number(price || 0)),
+                        date: dStr,
+                        hour,
+                        bookingType,
+                        userId: currentUser.uid,
+                        userName: currentUser.name,
+                        userNickname: currentUser.nickname || "",
+                        userEmail: currentUser.email,
+                        userPhone: currentUser.phone || "",
+                        userPhoto: currentUser.photo || currentUser.googlePhoto || "",
+                        phoneVerified: Boolean(currentUser.phoneVerified),
+                        createdAt: actionAt
+                    });
+                }
+
+                const txResult = await runTransaction(db, async (tx) => {
+                    const refs = created.map(rec => doc(db, "bookings", rec.id));
+                    const snaps = await Promise.all(refs.map(ref => tx.get(ref)));
+                    for (const snap of snaps) {
+                        if (snap.exists() && snap.data()?.userId && snap.data().userId !== currentUser.uid) {
+                            return { conflict: true };
+                        }
+                    }
+                    created.forEach((rec, idx) => tx.set(refs[idx], rec));
+                    return { conflict: false };
+                });
+                if (txResult?.conflict) {
+                    showSmallAlertPopup("Çakışma", "Seçilen tarihlerden biri az önce alındı.");
+                    return;
+                }
+
+                selectedBookingId = created[0].id;
+                bookings = [...created, ...bookings];
+                previousMineMap.set(created[0].id, created[0]);
+                renderAll();
+
+                await addDoc(collection(db, "notifications"), {
+                    type: "new_booking",
+                    forFounder: true,
+                    forOwner: true,
+                    title: "Yeni Rezervasyon",
+                    detail: `${currentUser.name} -> ${pitchName} (${date} ${formatSlotRange1300(hour)} • ${bookingType === "weekly" ? "Abone" : "Tek seferlik"})`,
+                    userId: currentUser.uid,
+                    userName: currentUser.name,
+                    userEmail: currentUser.email,
+                    userPhone: currentUser.phone || "",
+                    pitchId,
+                    pitchName,
+                    ownerId: pitchObj?.ownerId || "",
+                    ownerEmail: pitchObj?.ownerEmail || "",
+                    createdAt: actionAt
+                });
+            } finally {
+                isBookingBusy = false;
+            }
+        }
+
+        async function recordViolationAndNotify(bk, kind, penaltyRate = 0, noteText = "") {
+            const now = Date.now();
+            const penaltyAmount = Math.round(Number(bk.price || 0) * penaltyRate);
+            const violationRecord = {
+                id: "viol_" + now + "_" + Math.random().toString(36).slice(2, 6),
+                userId: bk.userId,
+                userName: bk.userName,
+                userEmail: bk.userEmail,
+                pitchId: bk.pitchId,
+                pitchName: bk.pitchName,
+                ownerId: bk.ownerId || "",
+                ownerEmail: bk.ownerEmail || "",
+                kind,
+                penaltyAmount,
+                note: noteText,
+                createdAt: now
+            };
+            const prevViolations = Array.isArray(currentUser.violations) ? [...currentUser.violations] : [];
+            const updatedViolations = [violationRecord, ...prevViolations];
+            const recent30d = updatedViolations.filter(v => (now - Number(v.createdAt || 0)) <= THIRTY_DAYS_MS);
+            const shouldSuspend1Year = recent30d.length >= 2;
+            const suspendedUntil = shouldSuspend1Year ? (now + ONE_YEAR_MS) : Number(currentUser.suspendedUntil || 0);
+
+            currentUser.violations = updatedViolations;
+            currentUser.suspendedUntil = suspendedUntil;
+
+            if (bk.userId === currentUser.uid) {
+                await setDoc(doc(db, "users", bk.userId), {
+                    violations: updatedViolations,
+                    suspendedUntil,
+                    blocked: shouldSuspend1Year ? true : Boolean(currentUser.blocked),
+                    updatedAt: now
+                }, { merge: true });
+            }
+
+            await addDoc(collection(db, "violation_records"), violationRecord);
+            await addDoc(collection(db, "notifications"), {
+                type: "violation",
+                forFounder: true,
+                forOwner: true,
+                red: true,
+                severity: "critical",
+                title: "Kural İhlali",
+                detail: `${bk.userName} | ${bk.pitchName} (${bk.date} ${formatSlotRange1300(bk.hour)}) | ${noteText}`,
+                userId: bk.userId,
+                userName: bk.userName,
+                userEmail: bk.userEmail,
+                pitchId: bk.pitchId,
+                pitchName: bk.pitchName,
+                ownerId: bk.ownerId || "",
+                ownerEmail: bk.ownerEmail || "",
+                createdAt: now
+            });
+
+            if (shouldSuspend1Year && bk.userId === currentUser.uid) {
+                await forceLogoutBlocked("1 ay içerisinde tekrar eden uygunsuzluk nedeniyle hesabınız 1 yıl askıya alındı.");
+            }
+        }
+
+        window.cancelSlot = (bookingId) => {
+            if (!currentUser.isAuthenticated || !currentUser.uid || isCancellingBusy) return;
+            const bk = bookings.find(b => b.id === bookingId && b.userId === currentUser.uid);
+            if (!bk) return;
+
+            openCancelChoiceModal(bk, async (targets) => {
+                if (isCancellingBusy) return;
+                isCancellingBusy = true;
+                try {
+                    const targetIds = new Set(targets.map(t => t.id));
+                    targetIds.forEach(id => { localSelfCancelled.add(id); previousMineMap.delete(id); });
+                    bookings = bookings.filter(b => !targetIds.has(b.id));
+                    renderAll();
+
+                    for (const t of targets) {
+                        try { await deleteDoc(doc(db, "bookings", t.id)); } catch (_) {}
+                    }
+
+                    const hoursLeft = (getSlotDateTimeMs(bk.date, bk.hour) - Date.now()) / (1000 * 60 * 60);
+                    const now = Date.now();
+                    const prevViolations = Array.isArray(currentUser.violations) ? [...currentUser.violations] : [];
+
+                    if (hoursLeft < 3) {
+                        await recordViolationAndNotify(bk, "no_show_or_late_cancel", 0.20, "3 saat içinde iptal (%20 tediye)");
+                    } else if (hoursLeft < 24) {
+                        const used3h = prevViolations.some(v => v.kind === "first_3h_cancel" && (now - Number(v.createdAt || 0)) <= THIRTY_DAYS_MS);
+                        await recordViolationAndNotify(bk, used3h ? "second_3h_cancel" : "first_3h_cancel", used3h ? 0.20 : 0, used3h ? "1 ayda ikinci 3 saat öncesi iptal (%20 tediye)" : "3 saat öncesinde ilk iptal hakkı");
+                    }
+
+                    await addDoc(collection(db, "notifications"), {
+                        type: "booking_cancelled",
+                        forFounder: true,
+                        forOwner: true,
+                        title: "Rezervasyon İptal Edildi",
+                        detail: `${currentUser.name} -> ${bk.pitchName} (${bk.date} ${formatSlotRange1300(bk.hour)}) iptal etti.`,
+                        userId: currentUser.uid,
+                        userName: currentUser.name,
+                        userEmail: currentUser.email,
+                        pitchId: bk.pitchId,
+                        pitchName: bk.pitchName,
+                        ownerId: bk.ownerId || "",
+                        ownerEmail: bk.ownerEmail || "",
+                        createdAt: now
+                    });
+                } finally {
+                    isCancellingBusy = false;
+                }
+            });
+        };
+
+        function getBasePitchOrder(list) {
+            const orderMap = new Map((currentUser.pitchOrder || []).map((id, idx) => [id, idx]));
+            return [...list].sort((a, b) => {
+                const oa = orderMap.has(a.id) ? orderMap.get(a.id) : 9999;
+                const ob = orderMap.has(b.id) ? orderMap.get(b.id) : 9999;
+                if (oa !== ob) return oa - ob;
+                return String(a.name || "").localeCompare(String(b.name || ""), "tr");
+            });
+        }
+
+        window.renderAll = () => {
+            const dateInput = document.getElementById("match-date");
+            const date = clampNotBeforeToday(dateInput.value || getToday());
+            dateInput.value = date;
+
+            const maxPriceRaw = document.getElementById("filter-max-price").value.trim();
+            const maxPrice = maxPriceRaw !== "" ? Number(maxPriceRaw) : null;
+            const search = document.getElementById("filter-search").value.trim().toLowerCase();
+            document.querySelector(".id-clear-search-btn")?.classList.toggle("hidden", !search);
+
+            const isAuthed = Boolean(currentUser.isAuthenticated && currentUser.uid);
+
+            const filtered = getBasePitchOrder(pitches).filter(p => {
+                const okPitch = selectedPitchIds.length === 0 || selectedPitchIds.includes(p.id);
+                const okPrice = maxPrice === null || Number.isNaN(maxPrice) || Number(p.price || 0) <= maxPrice;
+                const okSearch = !search ||
+                    (p.name || "").toLowerCase().includes(search) ||
+                    (p.address || "").toLowerCase().includes(search) ||
+                    (p.district || "").toLowerCase().includes(search) ||
+                    (p.phone || "").toLowerCase().includes(search);
+                if (!okPitch || !okPrice || !okSearch) return false;
+
+                if (selectedSlotRanges.length > 0) {
+                    const pHours = p.hours && p.hours.length ? p.hours : DEFAULT_HOURS;
+                    const matching = pHours.filter(h => selectedSlotRanges.includes(h));
+                    if (!matching.length) return false;
+                    return matching.some(h => !isPastSlotTime(date, h) && !bookings.some(b => b.id === `${p.id}_${date}_${h.replace(":", "")}`));
+                }
+                return true;
+            });
+
+            const listEl = document.getElementById("pitches-list");
+            if (!filtered.length) {
+                listEl.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-500">Uygun saha bulunamadı.</div>`;
+            } else {
+                listEl.innerHTML = filtered.map(p => {
+                    const allPHours = (p.hours && p.hours.length ? p.hours : DEFAULT_HOURS).filter(isValidHourStr);
+                    const pHours = selectedSlotRanges.length > 0 ? allPHours.filter(h => selectedSlotRanges.includes(h)) : allPHours;
+
+                    const activeSubsOnDate = bookings.filter(b => b.pitchId === p.id && b.date === date && b.bookingType === "weekly");
+                    const subSummaryHtml = activeSubsOnDate.length
+                        ? `<div class="mt-1 px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] font-extrabold truncate">Abonelik: ${activeSubsOnDate.map(s => `${formatSlotRange1300(s.hour)}`).join(", ")}</div>`
+                        : "";
+
+                    const buttons = pHours.map(h => {
+                        const slotId = `${p.id}_${date}_${h.replace(":", "")}`;
+                        const rangeText = escapeHtml(formatSlotRange1300(h));
+                        const taken = bookings.find(b => b.id === slotId);
+
+                        if (taken) {
+                            const isMine = isAuthed && taken.userId === currentUser.uid;
+                            if (isMine) {
+                                const mineLabel = taken.bookingType === "weekly" ? "Abonelik" : "Tek seferlik";
+                                return `<button onclick="cancelSlot('${escapeHtml(slotId)}')" class="h-11 sm:h-12 w-full rounded-lg sm:rounded-xl bg-emerald-500 hover:bg-emerald-400 border border-emerald-600 text-slate-950 text-[10px] sm:text-[11px] font-extrabold flex flex-col items-center justify-center leading-tight transition px-1"><span>${rangeText}</span><span class="text-[9px] truncate max-w-full">${mineLabel} • İptal</span></button>`;
+                            }
+                            const statusLabel = taken.bookingType === "weekly" ? "Dolu • Abonelik" : "Dolu";
+                            return `<button disabled class="h-11 sm:h-12 w-full rounded-lg sm:rounded-xl bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-500 text-[10px] sm:text-[11px] font-bold flex flex-col items-center justify-center leading-tight cursor-not-allowed px-1"><span>${rangeText}</span><span class="text-[9px] font-normal truncate max-w-full">${statusLabel}</span></button>`;
+                        }
+
+                        if (isPastSlotTime(date, h)) {
+                            return `<button disabled class="h-11 sm:h-12 w-full rounded-lg sm:rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-400 text-[10px] sm:text-[11px] font-bold flex flex-col items-center justify-center leading-tight cursor-not-allowed px-1"><span>${rangeText}</span><span class="text-[9px] font-normal">Geçti</span></button>`;
+                        }
+
+                        if (!isAuthed) {
+                            return `<button onclick="goToLoginPage()" class="h-11 sm:h-12 w-full rounded-lg sm:rounded-xl bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-[10px] sm:text-[11px] font-bold flex flex-col items-center justify-center leading-tight transition px-1"><span>${rangeText}</span><span class="text-[9px] text-emerald-600">Müsait</span></button>`;
+                        }
+
+                        return `<button onclick="rentSlot('${escapeHtml(p.id)}', '${escapeHtml(p.name)}', '${escapeHtml(p.district || "")}', '${escapeHtml(p.address || "")}', ${Math.max(0, Number(p.price || 0))}, '${escapeHtml(date)}', '${escapeHtml(h)}')" class="h-11 sm:h-12 w-full rounded-lg sm:rounded-xl bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-[10px] sm:text-[11px] font-bold flex flex-col items-center justify-center leading-tight transition px-1"><span>${rangeText}</span><span class="text-[9px] text-emerald-600">Müsait</span></button>`;
+                    }).join("");
+
+                    const photos = getPitchPhotos(p);
+                    const pIdx = (carouselIndexes[p.id] || 0) % Math.max(photos.length, 1);
+                    if (photos.length) preloadPitchCarouselNeighbors(photos, pIdx);
+
+                    const photoHtml = photos.length > 0
+                        ? `
+                            <div data-swiped="0"
+                                 ontouchstart="handlePitchSwipeStart(event, '${escapeHtml(p.id)}')"
+                                 ontouchmove="handlePitchSwipeMove(event, '${escapeHtml(p.id)}')"
+                                 ontouchend="handlePitchSwipeEnd(event, '${escapeHtml(p.id)}')"
+                                 onmousedown="handlePitchSwipeStart(event, '${escapeHtml(p.id)}')"
+                                 onmousemove="if(event.buttons===1)handlePitchSwipeMove(event, '${escapeHtml(p.id)}')"
+                                 onmouseup="handlePitchSwipeEnd(event, '${escapeHtml(p.id)}')"
+                                 onmouseleave="if(event.buttons===1)handlePitchSwipeEnd(event, '${escapeHtml(p.id)}')"
+                                 class="relative w-full h-44 sm:h-52 bg-slate-900 overflow-hidden select-none touch-pan-y cursor-grab active:cursor-grabbing">
+                                <img src="${escapeHtml(photos[pIdx])}" onclick="handlePitchPhotoClick(event, '${escapeHtml(p.id)}', ${pIdx})" draggable="false" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer" class="pitch-swipe-img w-full h-full object-cover pointer-events-none">
+                                ${photos.length > 1 ? `
+                                    <div class="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-xs">
+                                        ${photos.map((_, dotIdx) => `<span class="w-1.5 h-1.5 rounded-full transition ${dotIdx === pIdx ? "bg-emerald-400 w-3" : "bg-white/50"}"></span>`).join("")}
+                                    </div>
+                                    <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/65 text-white text-[10px] font-bold">${pIdx + 1}/${photos.length}</span>
+                                ` : ""}
+                            </div>
+                        `
+                        : `<div class="w-full h-36 sm:h-44 bg-emerald-800/90 text-white flex flex-col items-center justify-center gap-1.5"><i class="fa-solid fa-futbol text-xl sm:text-2xl"></i><span class="text-xs font-bold">${escapeHtml(p.name)}</span></div>`;
+
+                    const extraDetails = getPitchExtraDetails(p);
+                    const detailsHtml = extraDetails.length
+                        ? `<div class="flex items-center gap-1.5 flex-wrap pt-1">${extraDetails.map(d => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-semibold"><i class="fa-solid ${escapeHtml(d.icon)} text-emerald-500"></i>${escapeHtml(d.label)}</span>`).join("")}</div>`
+                        : "";
+
+                    const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([p.address, p.district, "Konya"].filter(Boolean).join(", "))}`;
+
+                    return `
+                        <div id="pitch-card-${escapeHtml(p.id)}" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden space-y-2.5 sm:space-y-3 pb-3 sm:pb-4 transition">
+                            ${photoHtml}
+                            <div class="px-3 sm:px-4 space-y-1">
+                                <div class="flex items-start justify-between gap-2">
+                                    <h3 class="font-extrabold text-sm sm:text-base leading-snug">${escapeHtml(p.name)}</h3>
+                                    <span class="font-extrabold text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 shrink-0">${Math.max(0, Number(p.price || 0)).toLocaleString("tr-TR")} ₺</span>
+                                </div>
+                                ${p.phone ? `<div class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400"><i class="fa-solid fa-phone mr-1"></i>${escapeHtml(p.phone)}</div>` : ""}
+                                ${p.address ? `<div class="text-[11px] sm:text-xs text-slate-500"><a href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-600 dark:hover:text-emerald-400 hover:underline inline-flex items-center gap-1"><i class="fa-solid fa-location-dot text-rose-500"></i><span>${escapeHtml(p.address)}</span></a></div>` : ""}
+                                ${subSummaryHtml}
+                                ${detailsHtml}
+                            </div>
+                            <div class="px-3 sm:px-4 grid grid-cols-4 gap-1.5 sm:gap-2">${buttons}</div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            renderSelectedBookingTicker();
+            renderProfileBookings();
+            renderDropdownBookings();
+        };
+
+        function renderDropdownBookings() {
+            const section = document.getElementById("dropdown-bookings-section");
+            const listEl = document.getElementById("dropdown-bookings-list");
+            const countEl = document.getElementById("dropdown-bookings-count");
+            if (!section || !listEl || !countEl) return;
+            if (!currentUser.isAuthenticated || !currentUser.uid) { section.classList.add("hidden"); return; }
+            section.classList.remove("hidden");
+            const { active } = getMyBookingsSplit();
+            const grouped = groupMyBookings(active);
+            countEl.textContent = String(grouped.length);
+            if (!grouped.length) {
+                listEl.innerHTML = `<div class="text-[11px] text-slate-500 px-1 py-1">Aktif rezervasyonunuz yok.</div>`;
+                return;
+            }
+            listEl.innerHTML = grouped.map(item => {
+                const rel = formatRelativeTimeTR(item.date, item.hour);
+                const label = item.isSubGroup ? `Abonelik (${item.firstDate} → ${item.lastDate})` : `Tek seferlik • ${rel}`;
+                return `
+                    <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[11px]">
+                        <div class="min-w-0">
+                            <div class="font-bold truncate">${escapeHtml(item.pitchName)}</div>
+                            <div class="text-[10px] text-slate-500 truncate">${escapeHtml(item.date)} • ${escapeHtml(formatSlotRange1300(item.hour))} • ${escapeHtml(label)}</div>
+                        </div>
+                        <button type="button" onclick="cancelSlot('${escapeHtml(item.id)}')" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white font-bold text-[10px] shrink-0 transition">İptal</button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        window.togglePastBookingsList = () => {
+            showPastBookingsInProfile = !showPastBookingsInProfile;
+            document.getElementById("profile-past-bookings-list").classList.toggle("hidden", !showPastBookingsInProfile);
+            renderProfileBookings();
+        };
+
+        function renderProfileBookings() {
+            const el = document.getElementById("profile-bookings-list");
+            const pastEl = document.getElementById("profile-past-bookings-list");
+            const countBadge = document.getElementById("past-bookings-count");
+            if (!el || !pastEl) return;
+            const { active, past } = getMyBookingsSplit();
+            const groupedActive = groupMyBookings(active);
+            const groupedPast = groupMyBookings(past);
+            if (countBadge) countBadge.textContent = String(groupedPast.length);
+
+            if (!groupedActive.length) {
+                el.innerHTML = `<div class="text-slate-500">Aktif rezervasyon yok.</div>`;
+            } else {
+                el.innerHTML = groupedActive.map(item => {
+                    const rel = formatRelativeTimeTR(item.date, item.hour);
+                    const isExpanded = item.isSubGroup && expandedSubKeys.has(item.subKey);
+                    const label = item.isSubGroup ? `Abonelik (${item.firstDate} → ${item.lastDate})` : `Tek seferlik • ${rel}`;
+                    return `
+                        <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 rounded-xl space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <div onclick="${item.isSubGroup ? `toggleSubGroupExpand('${escapeHtml(item.subKey)}')` : ""}" class="${item.isSubGroup ? "cursor-pointer" : ""} min-w-0">
+                                    <div class="font-bold truncate">${escapeHtml(item.pitchName)}</div>
+                                    <div class="text-[11px] text-slate-500">${escapeHtml(item.date)} (${escapeHtml(rel)}) • ${escapeHtml(formatSlotRange1300(item.hour))} • ${escapeHtml(label)}</div>
+                                </div>
+                                <button onclick="cancelSlot('${escapeHtml(item.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold shrink-0">İptal et</button>
+                            </div>
+                            ${isExpanded ? `<div class="pt-1 border-t border-slate-200 dark:border-slate-800 text-[10px] text-slate-500 flex flex-wrap gap-1">${item.dates.map(d => `<span class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800">${escapeHtml(d)} (${escapeHtml(formatRelativeTimeTR(d, item.hour))})</span>`).join("")}</div>` : ""}
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            if (!groupedPast.length) {
+                pastEl.innerHTML = `<div class="text-[11px] text-slate-500 px-1 py-1">Geçmiş rezervasyon bulunmuyor.</div>`;
+            } else {
+                pastEl.innerHTML = groupedPast.map(item => {
+                    const rel = formatRelativeTimeTR(item.date, item.hour);
+                    return `
+                        <div class="flex items-center justify-between bg-slate-50/70 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800/80 px-3 py-2 rounded-xl gap-2 opacity-85">
+                            <div>
+                                <div class="font-bold">${escapeHtml(item.pitchName)}</div>
+                                <div class="text-[11px] text-slate-500">${escapeHtml(item.date)} (${escapeHtml(rel)}) • ${escapeHtml(formatSlotRange1300(item.hour))}</div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-200 dark:bg-slate-800 text-[10px] font-bold text-slate-500">Tamamlandı</span>
+                        </div>
+                    `;
+                }).join("");
+            }
+        }
+
+        function syncProfileUI() {
+            const isAuthed = Boolean(currentUser.isAuthenticated && currentUser.uid);
+            const fallback = `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUser.name || "Uye")}&size=512&background=10b981&color=020617`;
+            const imgSrc = isAuthed && isSafeImageSrc(currentUser.photo || currentUser.googlePhoto) ? (currentUser.photo || currentUser.googlePhoto) : fallback;
+            document.getElementById("header-avatar").src = imgSrc;
+            document.getElementById("menu-avatar").src = imgSrc;
+            document.getElementById("drawer-avatar-preview").src = imgSrc;
+            document.getElementById("header-name").textContent = isAuthed ? currentUser.name : "Giriş Yap";
+            document.getElementById("menu-name").textContent = currentUser.name;
+            document.getElementById("menu-email").textContent = isAuthed ? (currentUser.email || "") : "Giriş yapılmadı";
+            document.getElementById("drawer-profile-name").textContent = currentUser.name;
+
+            const nameInput = document.getElementById("prof-name");
+            const phoneInput = document.getElementById("prof-phone");
+            if (document.activeElement !== nameInput) nameInput.value = isAuthed ? (currentUser.name || "") : "";
+            if (document.activeElement !== phoneInput) phoneInput.value = isAuthed ? (currentUser.phone || "") : "";
+
+            document.getElementById("guest-login-btn").classList.toggle("hidden", isAuthed);
+            document.getElementById("guest-login-banner").classList.toggle("hidden", isAuthed);
+
+            const delBanner = document.getElementById("deletion-pending-banner");
+            const delBtn = document.getElementById("btn-delete-account");
+            const delPanel = document.getElementById("delete-account-pending-panel");
+            if (isAuthed && currentUser.deletionPending) {
+                const sched = currentUser.deletionScheduledAt ? formatTimeTR(currentUser.deletionScheduledAt) : "7 gün sonra";
+                delBanner.classList.remove("hidden");
+                document.getElementById("deletion-pending-banner-text").textContent = `Hesabınız 7 gün sonunda (${sched}) silinecektir.`;
+                delBtn.classList.add("hidden");
+                delPanel.classList.remove("hidden");
+                document.getElementById("delete-account-pending-text").textContent = `Hesabınız 7 gün sonunda (${sched}) silinecektir.`;
+            } else {
+                delBanner.classList.add("hidden");
+                delBtn.classList.remove("hidden");
+                delPanel.classList.add("hidden");
+            }
+
+            const authBtn = document.getElementById("dropdown-auth-btn");
+            if (isAuthed) {
+                authBtn.innerHTML = `<i class="fa-solid fa-right-from-bracket mr-1"></i> Çıkış Yap`;
+                authBtn.className = "w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition";
+                authBtn.onclick = () => confirmLogout();
+            } else {
+                authBtn.innerHTML = `<i class="fa-solid fa-right-to-bracket mr-1"></i> Giriş Yap`;
+                authBtn.className = "w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition";
+                authBtn.onclick = () => goToLoginPage();
+            }
+
+            renderTrustScoreUI();
+            renderDropdownBookings();
+        }
+
+        window.useGooglePhoto = async () => {
+            if (!currentUser.isAuthenticated || !currentUser.uid) return;
+            const gPhoto = getHighResGooglePhotoUrl(currentUser.googlePhoto || auth.currentUser?.photoURL || "");
+            if (!gPhoto) return;
+            const nextHistory = limitRecentPhotos([...(currentUser.photoHistory || []), gPhoto], MAX_PHOTO_SLOTS);
+            currentUser.photo = gPhoto;
+            currentUser.photoHistory = nextHistory;
+            currentUser.originalPhoto = gPhoto;
+            currentUser.customPhoto = false;
+            syncProfileUI();
+            await setDoc(doc(db, "users", currentUser.uid), { photo: gPhoto, photoHistory: nextHistory, originalPhoto: gPhoto, customPhoto: false, updatedAt: Date.now() }, { merge: true });
+        };
+
+        async function persistProfileFieldsNow(closeDrawerAfter = false) {
+            if (!currentUser.isAuthenticated || !currentUser.uid || isSavingProfile) return;
+            isSavingProfile = true;
+            try {
+                const nextName = sanitizeText(document.getElementById("prof-name").value, 80) || currentUser.name;
+                const nextPhone = sanitizeText(document.getElementById("prof-phone").value, 20);
+                if (nextName === currentUser.name && nextPhone === currentUser.phone) {
+                    if (closeDrawerAfter) closeSideDrawer();
+                    return;
+                }
+                currentUser.name = nextName;
+                currentUser.phone = nextPhone;
+                syncProfileUI();
+                await setDoc(doc(db, "users", currentUser.uid), { name: nextName, phone: nextPhone, updatedAt: Date.now() }, { merge: true });
+                if (closeDrawerAfter) closeSideDrawer();
+            } finally {
+                isSavingProfile = false;
+            }
+        }
+
+        window.scheduleAutoSaveProfile = () => {
+            if (autoSaveProfileTimer) clearTimeout(autoSaveProfileTimer);
+            autoSaveProfileTimer = setTimeout(() => persistProfileFieldsNow(false), 450);
+        };
+
+        window.flushAutoSaveProfile = () => {
+            if (autoSaveProfileTimer) { clearTimeout(autoSaveProfileTimer); autoSaveProfileTimer = null; }
+            persistProfileFieldsNow(false);
+        };
+
+        window.saveUserProfile = async (e) => {
+            e.preventDefault();
+            if (autoSaveProfileTimer) { clearTimeout(autoSaveProfileTimer); autoSaveProfileTimer = null; }
+            await persistProfileFieldsNow(true);
+        };
+
+        window.confirmRequestMemberAccountDeletion = () => {
+            if (!currentUser.isAuthenticated || !currentUser.uid) return;
+            openSimpleConfirmModal({
+                title: "Hesabı Sil",
+                message: "Hesabınızı 7 gün sonunda silinmek üzere işaretlemek istiyor musunuz?",
+                confirmText: "Hesabı Sil",
+                onConfirm: async () => {
+                    const now = Date.now();
+                    await setDoc(doc(db, "users", currentUser.uid), { deletionPending: true, deletionRequestedAt: now, deletionScheduledAt: now + DELETION_GRACE_MS }, { merge: true });
+                    await logout();
+                }
+            });
+        };
+
+        window.cancelAccountDeletion = async () => {
+            if (!currentUser.isAuthenticated || !currentUser.uid) return;
+            currentUser.deletionPending = false;
+            syncProfileUI();
+            await setDoc(doc(db, "users", currentUser.uid), { deletionPending: false, deletionRequestedAt: null, deletionScheduledAt: null, deleted: false }, { merge: true });
+        };
+
+        window.resetHomeView = (e) => {
+            if (e) e.preventDefault();
+            closeSideDrawer();
+            clearAllFilters();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        function detectExternalChanges(list) {
+            if (!currentUser.isAuthenticated || !currentUser.uid) { previousMineMap = new Map(); hasLoadedBookings = false; return; }
+            const nextMine = new Map();
+            list.forEach(b => { if (b.userId === currentUser.uid) nextMine.set(b.id, b); });
+            if (!hasLoadedBookings) { previousMineMap = nextMine; hasLoadedBookings = true; return; }
+            previousMineMap.forEach((prevBk, id) => {
+                if (localSelfCancelled.has(id)) { localSelfCancelled.delete(id); return; }
+                if (!nextMine.has(id)) {
+                    showSmallAlertPopup("Rezervasyon İptal Edildi", `${prevBk.pitchName} • ${prevBk.date} • ${formatSlotRange1300(prevBk.hour)} rezervasyonunuz iptal edildi.`);
+                }
+            });
+            previousMineMap = nextMine;
+        }
+
+        function attachFirestore() {
+            cleanupListeners();
+            unsubs.push(onSnapshot(collection(db, "pitches"), (snap) => {
+                pitches = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                pitches.forEach(p => {
+                    const ph = getPitchPhotos(p);
+                    if (ph.length) preloadPitchCarouselNeighbors(ph, carouselIndexes[p.id] || 0);
+                });
+                initFilterControls();
+                renderAll();
+            }));
+            unsubs.push(onSnapshot(collection(db, "bookings"), (snap) => {
+                bookings = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                pruneRecordsOlderThanOneYear(bookings, "bookings");
+                detectExternalChanges(bookings);
+                renderAll();
+                renderProfileBookings();
+            }));
+        }
+
+        function attachUserListeners(uid, email) {
+            unsubs.push(onSnapshot(doc(db, "users", uid), (snap) => {
+                if (!snap.exists()) return;
+                const d = snap.data() || {};
+                if (d.blocked === true || Number(d.suspendedUntil || 0) > Date.now()) {
+                    forceLogoutBlocked("Hesabınız engellenmiş veya askıya alınmış durumda.");
+                    return;
+                }
+                if (d.role && PRIVILEGED_ROLES.has(String(d.role).toLowerCase())) {
+                    const r = String(d.role).toLowerCase();
+                    window.location.href = r === "owner" ? "ana-sayfa-isletme.html" : "ana-sayfa-kurucu.html";
+                    return;
+                }
+                currentUser = {
+                    ...currentUser,
+                    name: sanitizeText(d.name, 80) || currentUser.name,
+                    nickname: sanitizeText(d.nickname, 40) || "",
+                    email: d.email || currentUser.email,
+                    phone: sanitizeText(d.phone, 20) || "",
+                    phoneVerified: Boolean(d.phoneVerified),
+                    photo: d.customPhoto ? (d.photo || currentUser.photo) : (currentUser.googlePhoto || d.photo || currentUser.photo),
+                    photoHistory: limitRecentPhotos(d.photoHistory || currentUser.photoHistory || [], MAX_PHOTO_SLOTS),
+                    originalPhoto: d.originalPhoto || currentUser.originalPhoto,
+                    customPhoto: Boolean(d.customPhoto),
+                    blocked: Boolean(d.blocked),
+                    suspendedUntil: Number(d.suspendedUntil || 0),
+                    deletionPending: Boolean(d.deletionPending),
+                    deletionRequestedAt: d.deletionRequestedAt || null,
+                    deletionScheduledAt: d.deletionScheduledAt || null,
+                    violations: Array.isArray(d.violations) ? d.violations : [],
+                    pitchOrder: Array.isArray(d.pitchOrder) ? d.pitchOrder : []
+                };
+                syncProfileUI();
+                renderAll();
+            }));
+
+            unsubs.push(onSnapshot(collection(db, "users", uid, "notifications"), (snap) => {
+                directNotifications = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                refreshNotificationsUI();
+            }));
+
+            const cleanEmail = (email || "").trim().toLowerCase();
+            unsubs.push(onSnapshot(collection(db, "notifications"), (snap) => {
+                sharedNotifications = snap.docs
+                    .map(d => ({ id: d.id, ...d.data() }))
+                    .filter(n => !n.forFounder && !n.forOwner && ((n.userId && n.userId === uid) || (cleanEmail && (n.userEmail || "").toLowerCase() === cleanEmail)));
+                refreshNotificationsUI();
+            }));
+        }
+
+        initFilterControls();
+        attachFirestore();
+
+        onAuthStateChanged(auth, async (user) => {
+            if (isForcingLogout) return;
+            if (!user) {
+                currentUser = createGuestUser();
+                hideAccessLock();
+                syncProfileUI();
+                renderAll();
+                return;
+            }
+            let existing = {};
+            try {
+                const snap = await getDoc(doc(db, "users", user.uid));
+                if (snap.exists()) existing = snap.data() || {};
+            } catch (_) {}
+
+            if (existing.blocked === true || Number(existing.suspendedUntil || 0) > Date.now()) {
+                await forceLogoutBlocked("Hesabınız engellenmiş veya askıya alınmış durumda.");
+                return;
+            }
+
+            const gInfo = Array.isArray(user.providerData) ? user.providerData.find(p => p && p.providerId === "google.com") : null;
+            const gPhoto = getHighResGooglePhotoUrl((gInfo && gInfo.photoURL) || user.photoURL || "");
+            const email = ((gInfo && gInfo.email) || user.email || "").trim().toLowerCase();
+            const safeRole = existing.role && PRIVILEGED_ROLES.has(String(existing.role).toLowerCase()) ? String(existing.role).toLowerCase() : EXPECTED_ROLE;
+            const activePhoto = existing.customPhoto ? (existing.photo || gPhoto) : (gPhoto || existing.photo || "");
+
+            currentUser = {
+                uid: user.uid,
+                isAuthenticated: true,
+                name: sanitizeText((gInfo && gInfo.displayName) || user.displayName || existing.name || email.split("@")[0] || "Üye", 80),
+                nickname: sanitizeText(existing.nickname || "", 40),
+                email,
+                phone: sanitizeText(existing.phone || "", 20),
+                phoneVerified: Boolean(existing.phoneVerified),
+                photo: activePhoto,
+                photoHistory: limitRecentPhotos([...(existing.photoHistory || []), activePhoto], MAX_PHOTO_SLOTS),
+                originalPhoto: existing.originalPhoto || activePhoto,
+                googlePhoto: gPhoto,
+                customPhoto: Boolean(existing.customPhoto),
+                blocked: Boolean(existing.blocked),
+                suspendedUntil: Number(existing.suspendedUntil || 0),
+                deletionPending: Boolean(existing.deletionPending),
+                deletionRequestedAt: existing.deletionRequestedAt || null,
+                deletionScheduledAt: existing.deletionScheduledAt || null,
+                violations: Array.isArray(existing.violations) ? existing.violations : [],
+                pitchOrder: Array.isArray(existing.pitchOrder) ? existing.pitchOrder : []
+            };
+
+            await setDoc(doc(db, "users", user.uid), {
+                uid: user.uid,
+                name: currentUser.name,
+                nickname: currentUser.nickname,
+                email: currentUser.email,
+                phone: currentUser.phone,
+                phoneVerified: currentUser.phoneVerified,
+                photo: currentUser.photo,
+                photoHistory: currentUser.photoHistory,
+                originalPhoto: currentUser.originalPhoto,
+                googlePhoto: currentUser.googlePhoto,
+                customPhoto: currentUser.customPhoto,
+                role: safeRole,
+                deleted: false,
+                lastLoginAt: Date.now()
+            }, { merge: true });
+
+            hideAccessLock();
+            syncProfileUI();
+            renderAll();
+            attachUserListeners(user.uid, email);
+            setTimeout(() => checkPendingGuestBookingMatch(user.uid, email, currentUser.phone, currentUser.name), 600);
+        });
+
+        window.confirmLogout = () => {
+            if (!currentUser.isAuthenticated) { goToLoginPage(); return; }
+            openSimpleConfirmModal({
+                title: "Çıkış Yap",
+                message: "Çıkış yapmak istediğinize emin misiniz?",
+                confirmText: "Çıkış Yap",
+                onConfirm: () => logout()
+            });
+        };
+
+        window.logout = async () => {
+            cleanupListeners();
+            currentUser = createGuestUser();
+            try { await signOut(auth); } catch (_) {}
+            window.location.replace(LOGIN_PAGE);
+        };
+    </script>
+</body>
+</html>
