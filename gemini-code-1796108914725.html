@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hangi Saha - Kurucu Paneli</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { darkMode: 'media' }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        html { scroll-behavior: smooth; }
+        body { transition: background-color 0.2s, color 0.2s; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen">
+
+    <!-- YETKİ KONTROL / KİLİT EKRANI -->
+    <div id="access-lock-screen" class="hidden fixed inset-0 z-[110] bg-slate-950 flex items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-slate-900 border border-rose-500/40 rounded-2xl p-5 text-center space-y-3 shadow-2xl">
+            <div class="w-10 h-10 mx-auto rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center text-base">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <h2 id="access-lock-title" class="text-sm font-extrabold text-white">Kurucu Yetkisi Gerekli</h2>
+            <p id="access-lock-message" class="text-xs text-slate-300 leading-relaxed">
+                Bu panele yalnızca kurucu yetkisine sahip hesaplar erişebilir.
+            </p>
+            <button type="button" onclick="confirmLogout()" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">
+                <i class="fa-solid fa-right-from-bracket mr-1"></i> Giriş Ekranına Dön
+            </button>
+        </div>
+    </div>
+
+    <!-- ÜST BAR (YALNIZCA REZERVASYONLAR, BİLDİRİMLER, KULLANICILAR + PROFİL) -->
+    <header class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2">
+            <a href="#top" onclick="resetFounderView(event)" class="flex items-center gap-2 group min-w-0 shrink-0">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-sm sm:text-base shadow-sm group-hover:scale-105 transition">
+                    <i class="fa-solid fa-futbol"></i>
+                </div>
+                <span class="text-base sm:text-lg font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400 truncate">HANGİ SAHA</span>
+                <span class="hidden sm:inline-flex text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30">
+                    Kurucu
+                </span>
+            </a>
+
+            <!-- ÜSTTE SADECE 3 ANA BUTON -->
+            <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
+                <button type="button" id="nav-tab-bookings" onclick="switchTopTab('bookings')" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-emerald-500 text-slate-950 text-[11px] sm:text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap transition">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <span>Rezervasyonlar</span>
+                </button>
+
+                <button type="button" id="nav-tab-notifications" onclick="switchTopTab('notifications')" class="relative px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-[11px] sm:text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition">
+                    <i class="fa-solid fa-bell text-amber-500"></i>
+                    <span>Bildirimler</span>
+                    <span id="founder-notif-badge" class="hidden min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold items-center justify-center"></span>
+                </button>
+
+                <button type="button" id="nav-tab-users" onclick="switchTopTab('users')" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-[11px] sm:text-xs font-bold flex items-center gap-1.5 whitespace-nowrap transition">
+                    <i class="fa-solid fa-users text-sky-500"></i>
+                    <span>Kullanıcılar</span>
+                </button>
+            </nav>
+
+            <!-- KURUCU PROFİL BUTONU -->
+            <button type="button" id="founder-profile-btn" onclick="openFounderDrawer('profile')" class="flex items-center gap-1.5 pl-1.5 pr-2 sm:pl-2 sm:pr-3 py-1 sm:py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition shrink-0">
+                <img id="header-avatar" src="https://ui-avatars.com/api/?name=Kurucu&background=10b981&color=020617" alt="" referrerpolicy="no-referrer" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-cover border border-emerald-500">
+                <span id="header-name" class="text-xs font-bold max-w-[90px] truncate hidden sm:inline">Kurucu</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ANA İÇERİK -->
+    <main id="top" class="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6 space-y-4 sm:space-y-6">
+
+        <!-- 1) REZERVASYONLAR & SAHALAR GÖRÜNÜMÜ (ANA SAYFA DÜZENİNE BENZER) -->
+        <section id="section-bookings" class="space-y-4 sm:space-y-5">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 space-y-3">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+                    <div>
+                        <label class="block text-[10px] sm:text-[11px] font-semibold text-slate-500 mb-1"><i class="fa-regular fa-calendar mr-1 text-emerald-500"></i>Gün</label>
+                        <input type="date" id="match-date" onchange="handleDateChange(this.value)" class="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-[11px] sm:text-xs outline-none focus:border-emerald-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] sm:text-[11px] font-semibold text-slate-500 mb-1"><i class="fa-solid fa-layer-group mr-1 text-amber-500"></i>Tesis</label>
+                        <select id="filter-pitch" onchange="renderBookingsSection()" class="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-[11px] sm:text-xs outline-none focus:border-emerald-500">
+                            <option value="">Tüm Tesisler</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] sm:text-[11px] font-semibold text-slate-500 mb-1"><i class="fa-solid fa-magnifying-glass mr-1 text-slate-400"></i>Saha / Üye Ara</label>
+                        <input type="text" id="filter-search" oninput="renderBookingsSection()" placeholder="Saha, adres veya üye..." class="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-[11px] sm:text-xs outline-none focus:border-emerald-500">
+                    </div>
+
+                    <div class="flex items-end">
+                        <button type="button" onclick="openFounderDrawer('management')" class="w-full py-1.5 sm:py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] sm:text-xs font-extrabold transition">
+                            <i class="fa-solid fa-sliders mr-1"></i> Saha & İşletme Yönetimi
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SAHA KARTLARI VE SAATLİ SLOTLAR -->
+            <div id="founder-pitches-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5"></div>
+
+            <!-- GÜNLÜK REZERVASYON LİSTESİ -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <h2 class="text-xs sm:text-sm font-extrabold"><i class="fa-solid fa-list-check mr-1.5 text-emerald-500"></i>Seçili Gün Rezervasyonları</h2>
+                    <span id="bookings-day-count" class="text-[11px] font-bold text-slate-500">0 kayıt</span>
+                </div>
+                <div id="founder-bookings-list" class="space-y-2 text-xs"></div>
+            </div>
+        </section>
+
+        <!-- 2) BİLDİRİMLER SEKMESİ -->
+        <section id="section-notifications" class="hidden space-y-3">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-sm font-extrabold"><i class="fa-solid fa-bell mr-1.5 text-amber-500"></i>Sistem & Rezervasyon Bildirimleri</h2>
+                    <button type="button" onclick="clearAllFounderNotifications()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white text-xs font-bold transition">
+                        <i class="fa-solid fa-broom mr-1"></i> Temizle
+                    </button>
+                </div>
+                <div id="founder-notifications-list" class="space-y-2 text-xs"></div>
+            </div>
+        </section>
+
+        <!-- 3) KULLANICILAR SEKMESİ -->
+        <section id="section-users" class="hidden space-y-3">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <h2 class="text-sm font-extrabold"><i class="fa-solid fa-users mr-1.5 text-sky-500"></i>Kullanıcı & İşletme Yetki Yönetimi</h2>
+                    <input type="text" id="user-search-input" oninput="renderUsersSection()" placeholder="Ad, e-posta, takma isim veya not ara..." class="w-full sm:w-72 px-3 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs outline-none focus:border-emerald-500">
+                </div>
+                <div id="founder-users-list" class="space-y-2.5 text-xs"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- KURUCU PROFİL & YÖNETİM ÇEKMECESİ -->
+    <div id="founder-drawer-overlay" onclick="closeFounderDrawer()" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs"></div>
+    <aside id="founder-drawer" onclick="event.stopPropagation()" class="fixed top-0 right-0 z-50 h-full w-full max-w-lg bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-200 flex flex-col">
+        <div class="px-4 sm:px-5 h-14 sm:h-16 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+                <button type="button" id="drawer-tab-profile" onclick="openFounderDrawer('profile')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold transition">
+                    <i class="fa-solid fa-user-pen mr-1"></i> Profilim & Çıkış
+                </button>
+                <button type="button" id="drawer-tab-management" onclick="openFounderDrawer('management')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold transition">
+                    <i class="fa-solid fa-futbol mr-1"></i> Saha & İşletme
+                </button>
+                <button type="button" id="drawer-tab-notes" onclick="openFounderDrawer('notes')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold transition">
+                    <i class="fa-solid fa-note-sticky mr-1"></i> Notlar
+                </button>
+            </div>
+            <button type="button" onclick="closeFounderDrawer()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-xs">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 text-xs">
+            <!-- ÇEKMECE SAYFA A: KURUCU PROFİL DÜZENLEME & ÇIKIŞ -->
+            <div id="drawer-pane-profile" class="space-y-4">
+                <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <img id="drawer-avatar-preview" onclick="openPhotoPreview(this.src, document.getElementById('founder-prof-name').value)" src="" alt="" referrerpolicy="no-referrer" class="w-14 h-14 rounded-full object-cover border-2 border-emerald-500 cursor-pointer shrink-0">
+                    <div class="space-y-2 flex-1 min-w-0">
+                        <div class="text-[11px] font-bold text-slate-500 truncate" id="drawer-founder-email"></div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <label class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 font-bold hover:bg-emerald-500/25 transition">
+                                <i class="fa-solid fa-camera mr-1"></i> Fotoğraf Kırp
+                                <input type="file" id="founder-photo-input" accept="image/jpeg,image/png,image/webp,image/gif" onchange="openCropModalForFile(event)" class="hidden">
+                            </label>
+                            <button type="button" onclick="useGooglePhoto()" class="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 font-bold hover:opacity-80 transition">
+                                <i class="fa-brands fa-google mr-1"></i> Google Fotoğrafı
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <form onsubmit="saveFounderProfile(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Ad Soyad</label>
+                        <input type="text" id="founder-prof-name" required maxlength="80" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Telefon</label>
+                        <input type="tel" id="founder-prof-phone" maxlength="20" placeholder="05XX XXX XX XX" class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500">
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition">
+                        <i class="fa-solid fa-check mr-1"></i> Profilimi Kaydet
+                    </button>
+                </form>
+
+                <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                    <button type="button" onclick="openFounderDrawer('management')" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold flex items-center justify-between transition">
+                        <span><i class="fa-solid fa-futbol mr-1.5 text-emerald-500"></i>Saha ve İşletme Yönetimi</span>
+                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </button>
+                    <button type="button" onclick="openFounderDrawer('notes')" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold flex items-center justify-between transition">
+                        <span><i class="fa-solid fa-note-sticky mr-1.5 text-amber-500"></i>Kullanıcı Notları & Takma İsimler</span>
+                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </button>
+                    <button type="button" onclick="confirmLogout()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold transition">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i> Çıkış Yap
+                    </button>
+                </div>
+            </div>
+
+            <!-- ÇEKMECE SAYFA B: SAHA & İŞLETME YÖNETİMİ (DETAYLI ÖZELLİKLER DAHİL) -->
+            <div id="drawer-pane-management" class="hidden space-y-4">
+                <form onsubmit="savePitchForm(event)" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span id="pitch-form-title" class="font-extrabold text-emerald-600 dark:text-emerald-400">Yeni Saha Ekle</span>
+                        <button type="button" onclick="resetPitchForm()" class="text-[11px] font-bold text-slate-400 hover:text-slate-200">Temizle</button>
+                    </div>
+                    <input type="hidden" id="edit-pitch-id">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Saha Adı</label>
+                            <input type="text" id="pitch-name" required maxlength="100" placeholder="Örn: Selçuklu Halı Saha" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Saatlik Ücret (₺)</label>
+                            <input type="number" id="pitch-price" required min="0" step="50" placeholder="1800" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 mb-1">İlçe</label>
+                            <input type="text" id="pitch-district" maxlength="60" placeholder="Selçuklu" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-500 mb-1">İşletme Sahibi (Owner)</label>
+                            <select id="pitch-owner-select" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500">
+                                <option value="">Atanmadı</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Adres</label>
+                        <input type="text" id="pitch-address" maxlength="180" placeholder="Açık adres bilgisi" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Saatler (Virgülle ayırın)</label>
+                        <input type="text" id="pitch-hours" value="16:00, 17:00, 18:00, 19:00, 20:00, 21:00, 22:00, 23:00" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500">
+                    </div>
+
+                    <!-- SAHA EKSTRA DETAYLARI (WC, OTOPARK, BANYO + EK ÖZELLİKLER) -->
+                    <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+                        <div class="text-[11px] font-extrabold text-slate-600 dark:text-slate-300">Saha Ekstra Özellikleri</div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <label class="flex items-center gap-1.5 font-semibold cursor-pointer">
+                                <input type="checkbox" id="pitch-has-wc" class="rounded border-slate-400">
+                                <span>WC</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 font-semibold cursor-pointer">
+                                <input type="checkbox" id="pitch-has-parking" class="rounded border-slate-400">
+                                <span>Otopark</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 font-semibold cursor-pointer">
+                                <input type="checkbox" id="pitch-has-bath" class="rounded border-slate-400">
+                                <span>Banyo</span>
+                            </label>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <input type="text" id="pitch-wc-note" placeholder="WC notu (ops.)" class="px-2.5 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-[11px] outline-none">
+                            <input type="text" id="pitch-parking-note" placeholder="Otopark notu (ops.)" class="px-2.5 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-[11px] outline-none">
+                            <input type="text" id="pitch-bath-note" placeholder="Banyo notu (ops.)" class="px-2.5 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-[11px] outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-500 mb-1">Diğer Saha Özellikleri (Virgülle ayırın)</label>
+                            <input type="text" id="pitch-extra-features" placeholder="Örn: Kapalı Saha, Kafeterya, Ayakkabı/Eldiven" class="w-full px-2.5 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-[11px] outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Saha Fotoğrafları (Birden fazla seçilebilir veya URL girilebilir)</label>
+                        <input type="file" id="pitch-photos-files" accept="image/jpeg,image/png,image/webp,image/gif" multiple onchange="handlePitchPhotosSelected(event)" class="w-full text-[11px] mb-1.5">
+                        <input type="text" id="pitch-photos-urls" placeholder="https://... (virgülle birden fazla URL)" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500">
+                        <div id="pitch-photos-preview" class="flex items-center gap-2 flex-wrap mt-2"></div>
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> Sahayı Kaydet
+                    </button>
+                </form>
+
+                <div class="space-y-2">
+                    <div class="font-extrabold uppercase tracking-wider text-[11px] text-slate-500">Kayıtlı Sahalar</div>
+                    <div id="management-pitches-list" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- ÇEKMECE SAYFA C: KULLANICI NOTLARI & TAKMA İSİMLER (SADECE KURUCU/İŞLETME İÇİN) -->
+            <div id="drawer-pane-notes" class="hidden space-y-4">
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-200 text-[11px] font-semibold">
+                    Buradaki takma isimler ve notlar yalnızca Kurucu ve İşletme Sahibi ekranlarında görünür; standart üyelerin kendi ekranında görünmez.
+                </div>
+                <form onsubmit="saveUserNoteOrNickname(event)" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Kullanıcı Seç</label>
+                        <select id="note-target-user" onchange="loadSelectedUserNoteFields()" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Takma İsim (Gizli Kurucu/İşletme Etiketi)</label>
+                        <input type="text" id="note-user-nickname" maxlength="50" placeholder="Örn: Düzenli Abone, Geç Gelen" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Özel Not</label>
+                        <textarea id="note-user-text" rows="3" maxlength="500" placeholder="Kullanıcı hakkında özel not..." class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500"></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition">
+                        <i class="fa-solid fa-check mr-1"></i> Takma İsim ve Notu Kaydet
+                    </button>
+                </form>
+
+                <div id="all-user-notes-list" class="space-y-2"></div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ÜYE SEÇEREK REZERVASYON MODALI (PROFİL FOTOĞRAFLARI İLE) -->
+    <div id="founder-book-modal" onclick="closeFounderBookModal()" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-2xl text-xs">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-sm"><i class="fa-solid fa-calendar-plus mr-1.5 text-emerald-500"></i>Üye Seçerek Rezervasyon</h3>
+                <button type="button" onclick="closeFounderBookModal()" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div id="founder-book-slot-summary" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-bold"></div>
+
+            <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Üye Ara</label>
+                <input type="text" id="member-picker-search" oninput="renderMemberPickerList()" placeholder="İsim veya e-posta ile ara..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl outline-none focus:border-emerald-500">
+            </div>
+
+            <div id="member-picker-list" class="max-h-52 overflow-y-auto space-y-1.5 border border-slate-200 dark:border-slate-800 rounded-xl p-2 bg-slate-50 dark:bg-slate-950"></div>
+
+            <div id="selected-member-preview" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400"></div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="submitFounderBooking('single')" class="py-2 px-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold transition">
+                    <i class="fa-solid fa-bolt mr-1"></i> Tek Seferlik
+                </button>
+                <button type="button" onclick="submitFounderBooking('weekly')" class="py-2 px-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold transition">
+                    <i class="fa-solid fa-repeat mr-1"></i> Abone (4 Hafta)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOTOĞRAF KIRPMA MODALI -->
+    <div id="photo-crop-modal" onclick="closePhotoCropModal()" class="hidden fixed inset-0 z-[105] bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3.5 shadow-2xl text-xs">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-sm"><i class="fa-solid fa-crop-simple mr-1.5 text-emerald-500"></i>Fotoğrafı Kaydır ve Kırp</h3>
+                <button type="button" onclick="closePhotoCropModal()" class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="flex justify-center">
+                <div id="crop-viewport" class="relative w-52 h-52 rounded-full overflow-hidden border-2 border-emerald-500 bg-slate-950 cursor-grab active:cursor-grabbing select-none touch-none">
+                    <img id="crop-target-img" src="" alt="" draggable="false" class="absolute top-1/2 left-1/2 max-w-none select-none pointer-events-none">
+                </div>
+            </div>
+            <div class="space-y-1">
+                <div class="flex justify-between text-[11px] text-slate-500">
+                    <span>Yakınlaştırma</span>
+                    <span id="crop-zoom-label">1.0x</span>
+                </div>
+                <input type="range" id="crop-zoom-slider" min="1" max="3" step="0.05" value="1" oninput="updateCropZoom(this.value)" class="w-full accent-emerald-500">
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closePhotoCropModal()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">Vazgeç</button>
+                <button type="button" onclick="applyCroppedPhoto()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold">Kırp ve Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- BÜYÜK YUVARLAK FOTOĞRAF ÖNİZLEME -->
+    <div id="photo-preview-modal" onclick="closePhotoPreview()" class="hidden fixed inset-0 z-[105] bg-black/85 backdrop-blur-sm flex items-center justify-center p-6">
+        <div onclick="event.stopPropagation()" class="relative flex flex-col items-center justify-center gap-4">
+            <div id="photo-preview-stage" class="flex items-center justify-center gap-3"></div>
+            <button type="button" onclick="closePhotoPreview()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xs transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ONAY MODALI -->
+    <div id="confirm-dialog" onclick="closeConfirmDialog()" class="hidden fixed inset-0 z-[106] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-2xl text-xs">
+            <h3 id="confirm-title" class="text-sm font-extrabold">Onay</h3>
+            <p id="confirm-message" class="text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeConfirmDialog()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">Vazgeç</button>
+                <button type="button" id="confirm-proceed-btn" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold">Onayla</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            setDoc,
+            getDoc,
+            deleteDoc,
+            addDoc,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const DEFAULT_HOURS = ["16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00", "23:00"];
+        const LOGIN_PAGE = "index.html";
+        const FOUNDER_ROLES = new Set(["founder", "admin"]);
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB1-9hGJqxAwfGhLMDAdlkG9PcuojxP0ag",
+            authDomain: "hangi-saha.firebaseapp.com",
+            projectId: "hangi-saha",
+            storageBucket: "hangi-saha.firebasestorage.app",
+            messagingSenderId: "155728012356",
+            appId: "1:155728012356:web:3b04ae7d8bd6f0f607c811",
+            measurementId: "G-STXB4852BF"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        function escapeHtml(val) {
+            return String(val ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function sanitizeText(val, maxLen = 150) {
+            return String(val ?? "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, maxLen);
+        }
+
+        function isValidDateStr(dStr) {
+            return /^\d{4}-\d{2}-\d{2}$/.test(String(dStr || ""));
+        }
+
+        function isValidHourStr(hStr) {
+            return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(hStr || ""));
+        }
+
+        function isSafeImageSrc(src) {
+            const s = String(src || "").trim();
+            return /^https?:\/\//i.test(s) || /^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(s);
+        }
+
+        function getToday() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        }
+
+        function addDays(dateStr, days) {
+            const [y, m, d] = String(dateStr).split("-").map(Number);
+            const dt = new Date(y, (m || 1) - 1, d || 1);
+            dt.setDate(dt.getDate() + days);
+            return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+        }
+
+        function formatTimeTR(ts) {
+            if (!ts) return "-";
+            return new Date(ts).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        }
+
+        function getHighResGooglePhotoUrl(url) {
+            const raw = String(url || "").trim();
+            if (!raw || !/^https:\/\//i.test(raw)) return "";
+            return raw.includes("googleusercontent.com") ? raw.replace(/=s\d+(-c)?/g, "=s1024") : raw;
+        }
+
+        function getUserAvatarSrc(u) {
+            if (u && isSafeImageSrc(u.photo)) return u.photo;
+            if (u && isSafeImageSrc(u.googlePhoto)) return u.googlePhoto;
+            return `https://ui-avatars.com/api/?name=${encodeURIComponent(u?.name || "Uye")}&size=256&background=10b981&color=020617`;
+        }
+
+        function getPitchPhotos(p) {
+            if (!p) return [];
+            if (Array.isArray(p.photos) && p.photos.length) return p.photos.filter(isSafeImageSrc);
+            if (isSafeImageSrc(p.photo)) return [p.photo];
+            return [];
+        }
+
+        function getPitchExtraDetails(p) {
+            if (!p) return [];
+            const items = [];
+            if (p.hasWc || p.wcNote) items.push({ icon: "fa-restroom", label: p.wcNote ? `WC: ${p.wcNote}` : "WC" });
+            if (p.hasParking || p.parkingNote) items.push({ icon: "fa-square-parking", label: p.parkingNote ? `Otopark: ${p.parkingNote}` : "Otopark" });
+            if (p.hasBath || p.bathNote) items.push({ icon: "fa-shower", label: p.bathNote ? `Banyo: ${p.bathNote}` : "Banyo" });
+            if (Array.isArray(p.extraFeatures)) {
+                p.extraFeatures.filter(Boolean).forEach(f => items.push({ icon: "fa-circle-check", label: String(f) }));
+            }
+            return items;
+        }
+
+        let currentUser = {
+            uid: "",
+            role: "",
+            name: "Kurucu",
+            email: "",
+            phone: "",
+            photo: "",
+            googlePhoto: ""
+        };
+
+        let pitches = [];
+        let bookings = [];
+        let users = [];
+        let notifications = [];
+        let userNotes = [];
+        let carouselIndexes = {};
+        let formUploadedPhotos = [];
+        let pendingSlot = null;
+        let selectedMemberId = "";
+        let pendingConfirmFn = null;
+        let unsubs = [];
+
+        let cropState = {
+            imgEl: null, natW: 1, natH: 1, baseScale: 1, zoom: 1,
+            offsetX: 0, offsetY: 0, dragging: false, lastX: 0, lastY: 0
+        };
+
+        window.goToLoginPage = () => window.location.replace(LOGIN_PAGE);
+
+        function cleanupListeners() {
+            unsubs.forEach(fn => { try { fn(); } catch (_) {} });
+            unsubs = [];
+        }
+
+        // ÜST 3 SEKME GEÇİŞİ
+        window.switchTopTab = (tabName) => {
+            ["bookings", "notifications", "users"].forEach(t => {
+                document.getElementById(`section-${t}`).classList.toggle("hidden", t !== tabName);
+                const btn = document.getElementById(`nav-tab-${t}`);
+                if (t === tabName) {
+                    btn.className = btn.className
+                        .replace("bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold", "bg-emerald-500 text-slate-950 font-extrabold");
+                } else {
+                    btn.className = btn.className
+                        .replace("bg-emerald-500 text-slate-950 font-extrabold", "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-bold");
+                }
+            });
+            if (tabName === "bookings") renderBookingsSection();
+            if (tabName === "notifications") renderNotificationsSection();
+            if (tabName === "users") renderUsersSection();
+        };
+
+        window.resetFounderView = (e) => {
+            if (e) e.preventDefault();
+            closeFounderDrawer();
+            document.getElementById("match-date").value = getToday();
+            document.getElementById("filter-pitch").value = "";
+            document.getElementById("filter-search").value = "";
+            switchTopTab("bookings");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        // ÇEKMECE AÇ/KAPA
+        window.openFounderDrawer = (pane = "profile") => {
+            ["profile", "management", "notes"].forEach(p => {
+                document.getElementById(`drawer-pane-${p}`).classList.toggle("hidden", p !== pane);
+                const tabBtn = document.getElementById(`drawer-tab-${p}`);
+                tabBtn.className = p === pane
+                    ? "px-2.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold transition"
+                    : "px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold transition";
+            });
+            if (pane === "management") {
+                populateOwnerSelect();
+                renderManagementPitchesList();
+            }
+            if (pane === "notes") {
+                populateNoteUserSelect();
+                renderAllUserNotesList();
+            }
+            document.getElementById("founder-drawer-overlay").classList.remove("hidden");
+            document.getElementById("founder-drawer").classList.remove("translate-x-full");
+        };
+
+        window.closeFounderDrawer = () => {
+            document.getElementById("founder-drawer-overlay").classList.add("hidden");
+            document.getElementById("founder-drawer").classList.add("translate-x-full");
+        };
+
+        // KURUCU PROFİLİ GÜNCELLEME
+        function syncFounderProfileUI() {
+            const avatarSrc = getUserAvatarSrc(currentUser);
+            document.getElementById("header-avatar").src = avatarSrc;
+            document.getElementById("drawer-avatar-preview").src = avatarSrc;
+            document.getElementById("header-name").textContent = currentUser.name || "Kurucu";
+            document.getElementById("drawer-founder-email").textContent = currentUser.email || "";
+            document.getElementById("founder-prof-name").value = currentUser.name || "";
+            document.getElementById("founder-prof-phone").value = currentUser.phone || "";
+        }
+
+        window.saveFounderProfile = async (e) => {
+            e.preventDefault();
+            if (!currentUser.uid) return;
+            const nextName = sanitizeText(document.getElementById("founder-prof-name").value, 80) || "Kurucu";
+            const nextPhone = sanitizeText(document.getElementById("founder-prof-phone").value, 20);
+            currentUser.name = nextName;
+            currentUser.phone = nextPhone;
+            syncFounderProfileUI();
+            await setDoc(doc(db, "users", currentUser.uid), {
+                name: nextName,
+                phone: nextPhone,
+                updatedAt: Date.now()
+            }, { merge: true });
+            closeFounderDrawer();
+        };
+
+        window.useGooglePhoto = async () => {
+            if (!currentUser.uid) return;
+            const gPhoto = getHighResGooglePhotoUrl(currentUser.googlePhoto || auth.currentUser?.photoURL || "");
+            if (!gPhoto) return;
+            currentUser.photo = gPhoto;
+            syncFounderProfileUI();
+            await setDoc(doc(db, "users", currentUser.uid), { photo: gPhoto }, { merge: true });
+        };
+
+        // FOTOĞRAF KIRPMA & BÜYÜK YUVARLAK ÖNİZLEME
+        window.openCropModalForFile = (e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (!file || !file.type.startsWith("image/")) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const img = new Image();
+                img.onload = () => {
+                    const size = 208;
+                    const natW = img.naturalWidth || 1;
+                    const natH = img.naturalHeight || 1;
+                    const baseScale = Math.max(size / natW, size / natH);
+                    cropState = {
+                        imgEl: img, natW, natH, baseScale, zoom: 1,
+                        offsetX: 0, offsetY: 0, dragging: false, lastX: 0, lastY: 0
+                    };
+                    document.getElementById("crop-target-img").src = reader.result;
+                    document.getElementById("crop-zoom-slider").value = "1";
+                    applyCropTransform();
+                    document.getElementById("photo-crop-modal").classList.remove("hidden");
+                };
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        function applyCropTransform() {
+            const size = 208;
+            const scale = cropState.baseScale * cropState.zoom;
+            const maxX = Math.max(0, (cropState.natW * scale - size) / 2);
+            const maxY = Math.max(0, (cropState.natH * scale - size) / 2);
+            cropState.offsetX = Math.max(-maxX, Math.min(maxX, cropState.offsetX));
+            cropState.offsetY = Math.max(-maxY, Math.min(maxY, cropState.offsetY));
+            const el = document.getElementById("crop-target-img");
+            el.style.width = `${cropState.natW * scale}px`;
+            el.style.height = `${cropState.natH * scale}px`;
+            el.style.transform = `translate(calc(-50% + ${cropState.offsetX}px), calc(-50% + ${cropState.offsetY}px))`;
+            document.getElementById("crop-zoom-label").textContent = `${cropState.zoom.toFixed(1)}x`;
+        }
+
+        window.updateCropZoom = (val) => {
+            cropState.zoom = Math.max(1, Math.min(3, Number(val) || 1));
+            applyCropTransform();
+        };
+
+        const cropViewport = document.getElementById("crop-viewport");
+        cropViewport.addEventListener("pointerdown", (ev) => {
+            cropState.dragging = true;
+            cropState.lastX = ev.clientX;
+            cropState.lastY = ev.clientY;
+            cropViewport.setPointerCapture(ev.pointerId);
+        });
+        cropViewport.addEventListener("pointermove", (ev) => {
+            if (!cropState.dragging) return;
+            cropState.offsetX += ev.clientX - cropState.lastX;
+            cropState.offsetY += ev.clientY - cropState.lastY;
+            cropState.lastX = ev.clientX;
+            cropState.lastY = ev.clientY;
+            applyCropTransform();
+        });
+        cropViewport.addEventListener("pointerup", () => { cropState.dragging = false; });
+
+        window.applyCroppedPhoto = async () => {
+            if (!cropState.imgEl || !currentUser.uid) return;
+            const size = 208;
+            const outSize = 512;
+            const scale = cropState.baseScale * cropState.zoom;
+            const left = (size / 2) + cropState.offsetX - ((cropState.natW * scale) / 2);
+            const top = (size / 2) + cropState.offsetY - ((cropState.natH * scale) / 2);
+            const srcX = Math.max(0, (-left) / scale);
+            const srcY = Math.max(0, (-top) / scale);
+            const srcW = Math.min(cropState.natW - srcX, size / scale);
+            const srcH = Math.min(cropState.natH - srcY, size / scale);
+
+            const canvas = document.createElement("canvas");
+            canvas.width = outSize;
+            canvas.height = outSize;
+            canvas.getContext("2d").drawImage(cropState.imgEl, srcX, srcY, srcW, srcH, 0, 0, outSize, outSize);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
+            closePhotoCropModal();
+            if (!isSafeImageSrc(dataUrl)) return;
+            currentUser.photo = dataUrl;
+            syncFounderProfileUI();
+            await setDoc(doc(db, "users", currentUser.uid), { photo: dataUrl }, { merge: true });
+        };
+
+        window.closePhotoCropModal = () => document.getElementById("photo-crop-modal").classList.add("hidden");
+
+        window.openPhotoPreview = (src, title = "Görsel") => {
+            if (!isSafeImageSrc(src)) return;
+            document.getElementById("photo-preview-stage").innerHTML = `
+                <div class="w-60 h-60 sm:w-72 sm:h-72 rounded-full overflow-hidden shadow-2xl bg-slate-900">
+                    <img src="${escapeHtml(src)}" alt="${escapeHtml(title)}" referrerpolicy="no-referrer" class="w-full h-full object-cover">
+                </div>
+            `;
+            document.getElementById("photo-preview-modal").classList.remove("hidden");
+        };
+
+        window.closePhotoPreview = () => document.getElementById("photo-preview-modal").classList.add("hidden");
+
+        // ONAY PENCERESİ
+        function openConfirm({ title, message, confirmText = "Onayla", onConfirm }) {
+            document.getElementById("confirm-title").textContent = title;
+            document.getElementById("confirm-message").textContent = message;
+            const btn = document.getElementById("confirm-proceed-btn");
+            btn.textContent = confirmText;
+            pendingConfirmFn = onConfirm;
+            btn.onclick = async () => {
+                const fn = pendingConfirmFn;
+                closeConfirmDialog();
+                if (fn) await fn();
+            };
+            document.getElementById("confirm-dialog").classList.remove("hidden");
+        }
+
+        window.closeConfirmDialog = () => {
+            document.getElementById("confirm-dialog").classList.add("hidden");
+            pendingConfirmFn = null;
+        };
+
+        // SAHA KAYDETME & DÜZENLEME
+        window.handlePitchPhotosSelected = (e) => {
+            const files = Array.from(e.target.files || []);
+            files.forEach(file => {
+                if (!file.type.startsWith("image/")) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    if (isSafeImageSrc(reader.result)) {
+                        formUploadedPhotos.push(reader.result);
+                        renderPitchPhotosPreview();
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+            e.target.value = "";
+        };
+
+        function renderPitchPhotosPreview() {
+            const el = document.getElementById("pitch-photos-preview");
+            el.innerHTML = formUploadedPhotos.map((src, idx) => `
+                <div class="relative w-12 h-12 rounded-lg overflow-hidden border border-slate-700">
+                    <img src="${escapeHtml(src)}" class="w-full h-full object-cover">
+                    <button type="button" onclick="removeFormPhoto(${idx})" class="absolute top-0 right-0 w-4 h-4 bg-rose-600 text-white text-[9px] flex items-center justify-center">×</button>
+                </div>
+            `).join("");
+        }
+
+        window.removeFormPhoto = (idx) => {
+            formUploadedPhotos.splice(idx, 1);
+            renderPitchPhotosPreview();
+        };
+
+        window.resetPitchForm = () => {
+            document.getElementById("pitch-form-title").textContent = "Yeni Saha Ekle";
+            document.getElementById("edit-pitch-id").value = "";
+            document.getElementById("pitch-name").value = "";
+            document.getElementById("pitch-price").value = "";
+            document.getElementById("pitch-district").value = "";
+            document.getElementById("pitch-owner-select").value = "";
+            document.getElementById("pitch-address").value = "";
+            document.getElementById("pitch-hours").value = DEFAULT_HOURS.join(", ");
+            document.getElementById("pitch-has-wc").checked = false;
+            document.getElementById("pitch-has-parking").checked = false;
+            document.getElementById("pitch-has-bath").checked = false;
+            document.getElementById("pitch-wc-note").value = "";
+            document.getElementById("pitch-parking-note").value = "";
+            document.getElementById("pitch-bath-note").value = "";
+            document.getElementById("pitch-extra-features").value = "";
+            document.getElementById("pitch-photos-urls").value = "";
+            formUploadedPhotos = [];
+            renderPitchPhotosPreview();
+        };
+
+        window.editPitch = (pitchId) => {
+            const p = pitches.find(x => x.id === pitchId);
+            if (!p) return;
+            openFounderDrawer("management");
+            document.getElementById("pitch-form-title").textContent = "Sahayı Düzenle";
+            document.getElementById("edit-pitch-id").value = p.id;
+            document.getElementById("pitch-name").value = p.name || "";
+            document.getElementById("pitch-price").value = Number(p.price || 0);
+            document.getElementById("pitch-district").value = p.district || "";
+            document.getElementById("pitch-owner-select").value = p.ownerId || "";
+            document.getElementById("pitch-address").value = p.address || "";
+            document.getElementById("pitch-hours").value = (p.hours || DEFAULT_HOURS).join(", ");
+            document.getElementById("pitch-has-wc").checked = Boolean(p.hasWc);
+            document.getElementById("pitch-has-parking").checked = Boolean(p.hasParking);
+            document.getElementById("pitch-has-bath").checked = Boolean(p.hasBath);
+            document.getElementById("pitch-wc-note").value = p.wcNote || "";
+            document.getElementById("pitch-parking-note").value = p.parkingNote || "";
+            document.getElementById("pitch-bath-note").value = p.bathNote || "";
+            document.getElementById("pitch-extra-features").value = Array.isArray(p.extraFeatures) ? p.extraFeatures.join(", ") : "";
+            formUploadedPhotos = getPitchPhotos(p);
+            document.getElementById("pitch-photos-urls").value = "";
+            renderPitchPhotosPreview();
+        };
+
+        window.savePitchForm = async (e) => {
+            e.preventDefault();
+            const editId = document.getElementById("edit-pitch-id").value.trim();
+            const name = sanitizeText(document.getElementById("pitch-name").value, 100);
+            if (!name) return;
+
+            const price = Math.max(0, Number(document.getElementById("pitch-price").value || 0));
+            const district = sanitizeText(document.getElementById("pitch-district").value, 60);
+            const address = sanitizeText(document.getElementById("pitch-address").value, 180);
+            const ownerId = document.getElementById("pitch-owner-select").value;
+            const ownerObj = users.find(u => u.id === ownerId);
+
+            const parsedHours = document.getElementById("pitch-hours").value
+                .split(",")
+                .map(s => s.trim())
+                .filter(isValidHourStr);
+
+            const urlList = document.getElementById("pitch-photos-urls").value
+                .split(",")
+                .map(s => s.trim())
+                .filter(isSafeImageSrc);
+
+            const photos = Array.from(new Set([...formUploadedPhotos, ...urlList]));
+            const extraFeatures = document.getElementById("pitch-extra-features").value
+                .split(",")
+                .map(s => sanitizeText(s, 50))
+                .filter(Boolean);
+
+            const pitchId = editId || ("pitch_" + Date.now());
+            const payload = {
+                id: pitchId,
+                name,
+                price,
+                district,
+                address,
+                ownerId: ownerId || "",
+                ownerEmail: ownerObj?.email || "",
+                hours: parsedHours.length ? parsedHours : DEFAULT_HOURS,
+                hasWc: document.getElementById("pitch-has-wc").checked,
+                hasParking: document.getElementById("pitch-has-parking").checked,
+                hasBath: document.getElementById("pitch-has-bath").checked,
+                wcNote: sanitizeText(document.getElementById("pitch-wc-note").value, 60),
+                parkingNote: sanitizeText(document.getElementById("pitch-parking-note").value, 60),
+                bathNote: sanitizeText(document.getElementById("pitch-bath-note").value, 60),
+                extraFeatures,
+                photos,
+                photo: photos[0] || "",
+                updatedAt: Date.now()
+            };
+
+            await setDoc(doc(db, "pitches", pitchId), payload, { merge: true });
+            resetPitchForm();
+        };
+
+        window.deletePitchItem = (pitchId) => {
+            openConfirm({
+                title: "Sahayı Sil",
+                message: "Bu sahayı silmek istediğinize emin misiniz?",
+                confirmText: "Sil",
+                onConfirm: async () => {
+                    await deleteDoc(doc(db, "pitches", pitchId));
+                }
+            });
+        };
+
+        function populateOwnerSelect() {
+            const sel = document.getElementById("pitch-owner-select");
+            const curr = sel.value;
+            const candidates = users.filter(u => ["owner", "founder", "admin"].includes(String(u.role || "").toLowerCase()));
+            sel.innerHTML = `<option value="">İşletme Sahibi Seç (Opsiyonel)</option>` + candidates.map(u => `
+                <option value="${escapeHtml(u.id)}">${escapeHtml(u.name || u.email || u.id)} (${escapeHtml(u.role || "owner")})</option>
+            `).join("");
+            if (curr) sel.value = curr;
+        }
+
+        function renderManagementPitchesList() {
+            const el = document.getElementById("management-pitches-list");
+            if (!pitches.length) {
+                el.innerHTML = `<div class="text-slate-500 py-4 text-center">Henüz saha eklenmemiş.</div>`;
+                return;
+            }
+            el.innerHTML = pitches.map(p => {
+                const extras = getPitchExtraDetails(p).map(x => x.label).join(" • ");
+                return `
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="font-bold truncate">${escapeHtml(p.name)} <span class="text-emerald-600 dark:text-emerald-400">(${Number(p.price || 0).toLocaleString("tr-TR")} ₺)</span></div>
+                            <div class="text-[11px] text-slate-500 truncate">${escapeHtml(p.address || p.district || "")}</div>
+                            ${extras ? `<div class="text-[10px] text-emerald-600 dark:text-emerald-400 truncate mt-0.5">${escapeHtml(extras)}</div>` : ""}
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="editPitch('${escapeHtml(p.id)}')" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 font-bold">Düzenle</button>
+                            <button type="button" onclick="deletePitchItem('${escapeHtml(p.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold">Sil</button>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // ÜYE SEÇEREK REZERVASYON (PROFİL FOTOĞRAFLARI İLE)
+        window.openFounderBookModal = (pitchId, date, hour) => {
+            const pitch = pitches.find(p => p.id === pitchId);
+            if (!pitch) return;
+            pendingSlot = { pitchId, pitch, date, hour };
+            selectedMemberId = "";
+            document.getElementById("member-picker-search").value = "";
+            document.getElementById("selected-member-preview").textContent = "Lütfen listeden bir üye seçin.";
+            document.getElementById("founder-book-slot-summary").textContent = `${pitch.name} • ${date} • ${hour} • ${Number(pitch.price || 0).toLocaleString("tr-TR")} ₺`;
+            renderMemberPickerList();
+            document.getElementById("founder-book-modal").classList.remove("hidden");
+        };
+
+        window.closeFounderBookModal = () => {
+            document.getElementById("founder-book-modal").classList.add("hidden");
+            pendingSlot = null;
+        };
+
+        window.renderMemberPickerList = () => {
+            const q = document.getElementById("member-picker-search").value.trim().toLowerCase();
+            const listEl = document.getElementById("member-picker-list");
+            const filtered = users.filter(u => {
+                if (!q) return true;
+                return (u.name || "").toLowerCase().includes(q) ||
+                    (u.email || "").toLowerCase().includes(q) ||
+                    (u.nickname || "").toLowerCase().includes(q);
+            });
+
+            if (!filtered.length) {
+                listEl.innerHTML = `<div class="text-slate-500 text-center py-3">Üye bulunamadı.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(u => {
+                const avatar = getUserAvatarSrc(u);
+                const isSel = u.id === selectedMemberId;
+                const nickTag = u.nickname ? ` <span class="text-amber-500 font-semibold">(${escapeHtml(u.nickname)})</span>` : "";
+                return `
+                    <button type="button" onclick="selectMemberForBooking('${escapeHtml(u.id)}')" class="w-full flex items-center gap-2.5 p-2 rounded-xl text-left transition ${isSel ? "bg-emerald-500/20 border border-emerald-500" : "hover:bg-slate-200/60 dark:hover:bg-slate-800 border border-transparent"}">
+                        <img src="${escapeHtml(avatar)}" alt="${escapeHtml(u.name || "")}" referrerpolicy="no-referrer" class="w-8 h-8 rounded-full object-cover border border-emerald-500 shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <div class="font-bold truncate">${escapeHtml(u.name || "Üye")}${nickTag}</div>
+                            <div class="text-[10px] text-slate-500 truncate">${escapeHtml(u.email || u.phone || "")}</div>
+                        </div>
+                        ${isSel ? `<i class="fa-solid fa-circle-check text-emerald-500"></i>` : ""}
+                    </button>
+                `;
+            }).join("");
+        };
+
+        window.selectMemberForBooking = (uid) => {
+            selectedMemberId = uid;
+            const u = users.find(x => x.id === uid);
+            document.getElementById("selected-member-preview").textContent = u
+                ? `Seçili Üye: ${u.name || u.email}${u.nickname ? ` (${u.nickname})` : ""}`
+                : "";
+            renderMemberPickerList();
+        };
+
+        window.submitFounderBooking = async (bookingType) => {
+            if (!pendingSlot || !selectedMemberId) return;
+            const member = users.find(u => u.id === selectedMemberId);
+            if (!member) return;
+
+            const { pitchId, pitch, date, hour } = pendingSlot;
+            const datesList = bookingType === "weekly" ? [0, 7, 14, 21].map(d => addDays(date, d)) : [date];
+            const now = Date.now();
+            const seriesId = bookingType === "weekly" ? `abone_${pitchId}_${now}` : "";
+
+            for (const dStr of datesList) {
+                const slotId = `${pitchId}_${dStr}_${hour.replace(":", "")}`;
+                await setDoc(doc(db, "bookings", slotId), {
+                    id: slotId,
+                    seriesId,
+                    pitchId,
+                    ownerId: pitch.ownerId || "",
+                    ownerEmail: pitch.ownerEmail || "",
+                    pitchName: pitch.name,
+                    district: pitch.district || "",
+                    address: pitch.address || "",
+                    price: Number(pitch.price || 0),
+                    date: dStr,
+                    hour,
+                    bookingType,
+                    userId: member.id,
+                    userName: member.name || "Üye",
+                    userNickname: member.nickname || "",
+                    userEmail: member.email || "",
+                    userPhone: member.phone || "",
+                    userPhoto: getUserAvatarSrc(member),
+                    createdAt: now
+                });
+            }
+
+            closeFounderBookModal();
+        };
+
+        window.deleteBookingSlot = (bookingId) => {
+            openConfirm({
+                title: "Rezervasyonu İptal Et",
+                message: "Bu rezervasyonu iptal etmek istediğinize emin misiniz?",
+                confirmText: "İptal Et",
+                onConfirm: async () => {
+                    await deleteDoc(doc(db, "bookings", bookingId));
+                }
+            });
+        };
+
+        // KULLANICI ROL YÖNETİMİ (İŞLETME YAP / NORMAL ÜYE YAP - GERİ ALINMAZ)
+        window.setUserRoleStatus = async (uid, targetRole) => {
+            const u = users.find(x => x.id === uid);
+            if (!u) return;
+            const cleanRole = targetRole === "owner" ? "owner" : "user";
+            u.role = cleanRole;
+            u.isOwner = cleanRole === "owner";
+            renderUsersSection();
+            populateOwnerSelect();
+            await setDoc(doc(db, "users", uid), {
+                role: cleanRole,
+                isOwner: cleanRole === "owner",
+                roleUpdatedAt: Date.now()
+            }, { merge: true });
+        };
+
+        window.toggleUserBlocked = async (uid) => {
+            const u = users.find(x => x.id === uid);
+            if (!u) return;
+            const nextBlocked = !u.blocked;
+            u.blocked = nextBlocked;
+            renderUsersSection();
+            await setDoc(doc(db, "users", uid), {
+                blocked: nextBlocked,
+                suspendedUntil: nextBlocked ? (u.suspendedUntil || 0) : 0
+            }, { merge: true });
+        };
+
+        // KULLANICI NOTLARI & TAKMA İSİMLER
+        function populateNoteUserSelect() {
+            const sel = document.getElementById("note-target-user");
+            const prev = sel.value;
+            sel.innerHTML = `<option value="">Kullanıcı Seçin...</option>` + users.map(u => `
+                <option value="${escapeHtml(u.id)}">${escapeHtml(u.name || u.email || u.id)} ${u.nickname ? `(${escapeHtml(u.nickname)})` : ""}</option>
+            `).join("");
+            if (prev) sel.value = prev;
+            loadSelectedUserNoteFields();
+        }
+
+        window.loadSelectedUserNoteFields = () => {
+            const uid = document.getElementById("note-target-user").value;
+            const u = users.find(x => x.id === uid);
+            const nRec = userNotes.find(n => n.targetUserId === uid);
+            document.getElementById("note-user-nickname").value = u?.nickname || nRec?.nickname || "";
+            document.getElementById("note-user-text").value = nRec?.text || "";
+        };
+
+        window.saveUserNoteOrNickname = async (e) => {
+            e.preventDefault();
+            const uid = document.getElementById("note-target-user").value;
+            if (!uid) return;
+            const u = users.find(x => x.id === uid);
+            const nickname = sanitizeText(document.getElementById("note-user-nickname").value, 50);
+            const text = sanitizeText(document.getElementById("note-user-text").value, 500);
+
+            await setDoc(doc(db, "users", uid), {
+                nickname,
+                updatedAt: Date.now()
+            }, { merge: true });
+
+            await setDoc(doc(db, "user_notes", uid), {
+                targetUserId: uid,
+                targetUserName: u?.name || "",
+                targetUserEmail: u?.email || "",
+                nickname,
+                text,
+                visibility: "founder_and_owner_only",
+                updatedBy: currentUser.uid,
+                updatedAt: Date.now()
+            }, { merge: true });
+
+            renderUsersSection();
+            renderAllUserNotesList();
+        };
+
+        function renderAllUserNotesList() {
+            const el = document.getElementById("all-user-notes-list");
+            const items = users.filter(u => u.nickname || userNotes.some(n => n.targetUserId === u.id && n.text));
+            if (!items.length) {
+                el.innerHTML = `<div class="text-slate-500 text-center py-3">Henüz takma isim veya not eklenmemiş.</div>`;
+                return;
+            }
+            el.innerHTML = items.map(u => {
+                const rec = userNotes.find(n => n.targetUserId === u.id);
+                return `
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold">${escapeHtml(u.name || u.email)}</span>
+                            ${u.nickname ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[10px] font-bold">Takma Ad: ${escapeHtml(u.nickname)}</span>` : ""}
+                        </div>
+                        ${rec?.text ? `<div class="text-[11px] text-slate-500">${escapeHtml(rec.text)}</div>` : ""}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // BÖLÜM RENDERLARI
+        function populatePitchFilter() {
+            const sel = document.getElementById("filter-pitch");
+            const prev = sel.value;
+            sel.innerHTML = `<option value="">Tüm Tesisler</option>` + pitches.map(p => `
+                <option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>
+            `).join("");
+            if (prev) sel.value = prev;
+        }
+
+        window.handleDateChange = (val) => {
+            if (!isValidDateStr(val)) return;
+            renderBookingsSection();
+        };
+
+        window.slidePitchPhoto = (e, pitchId, delta) => {
+            if (e) e.stopPropagation();
+            const p = pitches.find(x => x.id === pitchId);
+            const photos = getPitchPhotos(p);
+            if (photos.length <= 1) return;
+            carouselIndexes[pitchId] = ((carouselIndexes[pitchId] || 0) + delta + photos.length) % photos.length;
+            renderBookingsSection();
+        };
+
+        window.renderBookingsSection = () => {
+            const dateVal = document.getElementById("match-date").value || getToday();
+            document.getElementById("match-date").value = dateVal;
+            const pitchFilter = document.getElementById("filter-pitch").value;
+            const search = document.getElementById("filter-search").value.trim().toLowerCase();
+
+            const filteredPitches = pitches.filter(p => {
+                if (pitchFilter && p.id !== pitchFilter) return false;
+                if (!search) return true;
+                return (p.name || "").toLowerCase().includes(search) ||
+                    (p.address || "").toLowerCase().includes(search) ||
+                    (p.district || "").toLowerCase().includes(search);
+            });
+
+            const grid = document.getElementById("founder-pitches-grid");
+            if (!filteredPitches.length) {
+                grid.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-center text-xs text-slate-500">Saha bulunamadı.</div>`;
+            } else {
+                grid.innerHTML = filteredPitches.map(p => {
+                    const photos = getPitchPhotos(p);
+                    const idx = (carouselIndexes[p.id] || 0) % Math.max(photos.length, 1);
+                    const hours = (p.hours && p.hours.length ? p.hours : DEFAULT_HOURS).filter(isValidHourStr);
+                    const extras = getPitchExtraDetails(p);
+
+                    const slotButtons = hours.map(h => {
+                        const slotId = `${p.id}_${dateVal}_${h.replace(":", "")}`;
+                        const taken = bookings.find(b => b.id === slotId);
+                        if (taken) {
+                            const label = taken.bookingType === "weekly" ? "Abone" : "Tek seferlik";
+                            return `<button type="button" onclick="deleteBookingSlot('${escapeHtml(slotId)}')" class="h-11 w-full rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold flex flex-col items-center justify-center leading-tight px-1 transition"><span>${escapeHtml(h)}</span><span class="text-[9px] truncate max-w-full">${escapeHtml(taken.userName || "Dolu")} • ${label}</span></button>`;
+                        }
+                        return `<button type="button" onclick="openFounderBookModal('${escapeHtml(p.id)}', '${escapeHtml(dateVal)}', '${escapeHtml(h)}')" class="h-11 w-full rounded-xl bg-white hover:bg-slate-100 text-slate-900 border border-slate-300 text-[11px] font-bold flex flex-col items-center justify-center leading-tight px-1 transition"><span>${escapeHtml(h)}</span><span class="text-[9px] text-emerald-600">Üye Seç</span></button>`;
+                    }).join("");
+
+                    return `
+                        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden space-y-2.5 pb-3.5">
+                            ${photos.length ? `
+                                <div class="relative w-full h-44 bg-slate-900 overflow-hidden">
+                                    <img src="${escapeHtml(photos[idx])}" onclick="openPhotoPreview(this.src, '${escapeHtml(p.name)}')" referrerpolicy="no-referrer" class="w-full h-full object-cover cursor-pointer">
+                                    ${photos.length > 1 ? `
+                                        <button type="button" onclick="slidePitchPhoto(event, '${escapeHtml(p.id)}', -1)" class="absolute left-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/60 text-white text-xs flex items-center justify-center"><i class="fa-solid fa-chevron-left"></i></button>
+                                        <button type="button" onclick="slidePitchPhoto(event, '${escapeHtml(p.id)}', 1)" class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-black/60 text-white text-xs flex items-center justify-center"><i class="fa-solid fa-chevron-right"></i></button>
+                                    ` : ""}
+                                </div>
+                            ` : ""}
+                            <div class="px-3.5 sm:px-4 space-y-1">
+                                <div class="flex items-start justify-between gap-2">
+                                    <h3 class="font-extrabold text-sm sm:text-base">${escapeHtml(p.name)}</h3>
+                                    <span class="font-extrabold text-xs sm:text-sm text-emerald-600 dark:text-emerald-400">${Number(p.price || 0).toLocaleString("tr-TR")} ₺</span>
+                                </div>
+                                ${p.address ? `<div class="text-[11px] text-slate-500"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>${escapeHtml(p.address)}</div>` : ""}
+                                ${extras.length ? `
+                                    <div class="flex items-center gap-1.5 flex-wrap pt-1">
+                                        ${extras.map(d => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[10px] font-semibold"><i class="fa-solid ${escapeHtml(d.icon)} text-emerald-500"></i>${escapeHtml(d.label)}</span>`).join("")}
+                                    </div>
+                                ` : ""}
+                            </div>
+                            <div class="px-3.5 sm:px-4 grid grid-cols-4 gap-1.5 sm:gap-2">${slotButtons}</div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            const dayBookings = bookings.filter(b => {
+                if (b.date !== dateVal) return false;
+                if (pitchFilter && b.pitchId !== pitchFilter) return false;
+                if (!search) return true;
+                return (b.pitchName || "").toLowerCase().includes(search) ||
+                    (b.userName || "").toLowerCase().includes(search) ||
+                    (b.userNickname || "").toLowerCase().includes(search);
+            });
+
+            document.getElementById("bookings-day-count").textContent = `${dayBookings.length} kayıt`;
+            const listEl = document.getElementById("founder-bookings-list");
+            if (!dayBookings.length) {
+                listEl.innerHTML = `<div class="text-slate-500 py-3 text-center">Seçili gün için rezervasyon bulunmuyor.</div>`;
+            } else {
+                listEl.innerHTML = dayBookings.map(b => {
+                    const memberObj = users.find(u => u.id === b.userId);
+                    const avatar = b.userPhoto || getUserAvatarSrc(memberObj);
+                    const nick = memberObj?.nickname || b.userNickname || "";
+                    const kindLabel = b.bookingType === "weekly" ? "Abone" : "Tek seferlik";
+                    return `
+                        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <img src="${escapeHtml(avatar)}" onclick="openPhotoPreview(this.src, '${escapeHtml(b.userName || "")}')" referrerpolicy="no-referrer" class="w-8 h-8 rounded-full object-cover border border-emerald-500 cursor-pointer shrink-0">
+                                <div class="min-w-0">
+                                    <div class="font-bold truncate">${escapeHtml(b.pitchName)} • ${escapeHtml(b.hour)} <span class="text-emerald-600 dark:text-emerald-400">(${kindLabel})</span></div>
+                                    <div class="text-[11px] text-slate-500 truncate">${escapeHtml(b.userName || "Üye")}${nick ? ` <span class="text-amber-500 font-semibold">(${escapeHtml(nick)})</span>` : ""} ${b.userPhone ? `• ${escapeHtml(b.userPhone)}` : ""}</div>
+                                </div>
+                            </div>
+                            <button type="button" onclick="deleteBookingSlot('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white font-bold shrink-0 transition">İptal</button>
+                        </div>
+                    `;
+                }).join("");
+            }
+        };
+
+        function renderNotificationsSection() {
+            const badge = document.getElementById("founder-notif-badge");
+            if (notifications.length > 0) {
+                badge.textContent = String(notifications.length);
+                badge.classList.remove("hidden");
+                badge.classList.add("flex");
+            } else {
+                badge.textContent = "";
+                badge.classList.add("hidden");
+                badge.classList.remove("flex");
+            }
+
+            const el = document.getElementById("founder-notifications-list");
+            if (!notifications.length) {
+                el.innerHTML = `<div class="text-slate-500 py-5 text-center">Bildirim yok.</div>`;
+                return;
+            }
+            el.innerHTML = notifications.map(n => `
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="font-bold">${escapeHtml(n.title || "Bildirim")} <span class="text-[10px] text-slate-400 font-normal ml-1">${formatTimeTR(n.createdAt)}</span></div>
+                        <div class="text-[11px] text-slate-500 mt-0.5 break-words">${escapeHtml(n.detail || "")}</div>
+                    </div>
+                    <button type="button" onclick="deleteSingleNotification('${escapeHtml(n.id)}')" class="text-slate-400 hover:text-rose-500 px-1.5"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            `).join("");
+        }
+
+        window.deleteSingleNotification = async (id) => {
+            await deleteDoc(doc(db, "notifications", id));
+        };
+
+        window.clearAllFounderNotifications = () => {
+            if (!notifications.length) return;
+            openConfirm({
+                title: "Bildirimleri Temizle",
+                message: "Tüm bildirimleri silmek istediğinize emin misiniz?",
+                confirmText: "Tümünü Sil",
+                onConfirm: async () => {
+                    for (const n of notifications) {
+                        await deleteDoc(doc(db, "notifications", n.id));
+                    }
+                }
+            });
+        };
+
+        window.renderUsersSection = () => {
+            const q = document.getElementById("user-search-input").value.trim().toLowerCase();
+            const filtered = users.filter(u => {
+                if (!q) return true;
+                const noteRec = userNotes.find(n => n.targetUserId === u.id);
+                return (u.name || "").toLowerCase().includes(q) ||
+                    (u.email || "").toLowerCase().includes(q) ||
+                    (u.nickname || "").toLowerCase().includes(q) ||
+                    (noteRec?.text || "").toLowerCase().includes(q);
+            });
+
+            const el = document.getElementById("founder-users-list");
+            if (!filtered.length) {
+                el.innerHTML = `<div class="text-slate-500 py-5 text-center">Kullanıcı bulunamadı.</div>`;
+                return;
+            }
+
+            el.innerHTML = filtered.map(u => {
+                const roleLower = String(u.role || "user").toLowerCase();
+                const isOwner = roleLower === "owner";
+                const isFounder = FOUNDER_ROLES.has(roleLower);
+                const noteRec = userNotes.find(n => n.targetUserId === u.id);
+                const avatar = getUserAvatarSrc(u);
+
+                return `
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 flex-wrap">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <img src="${escapeHtml(avatar)}" onclick="openPhotoPreview(this.src, '${escapeHtml(u.name || "")}')" referrerpolicy="no-referrer" class="w-10 h-10 rounded-full object-cover border border-emerald-500 cursor-pointer shrink-0">
+                            <div class="min-w-0">
+                                <div class="font-bold flex items-center gap-1.5 flex-wrap">
+                                    <span>${escapeHtml(u.name || "Üye")}</span>
+                                    ${u.nickname ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[10px] font-bold">${escapeHtml(u.nickname)}</span>` : ""}
+                                    <span class="px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-[10px] font-bold uppercase">${escapeHtml(roleLower)}</span>
+                                    ${u.blocked ? `<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-500 text-[10px] font-bold">Engelli</span>` : ""}
+                                </div>
+                                <div class="text-[11px] text-slate-500 truncate">${escapeHtml(u.email || "")} ${u.phone ? `• ${escapeHtml(u.phone)}` : ""}</div>
+                                ${noteRec?.text ? `<div class="text-[11px] text-amber-600 dark:text-amber-300 mt-0.5"><i class="fa-solid fa-note-sticky mr-1"></i>${escapeHtml(noteRec.text)}</div>` : ""}
+                            </div>
+                        </div>
+
+                        ${!isFounder ? `
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                ${!isOwner
+                                    ? `<button type="button" onclick="setUserRoleStatus('${escapeHtml(u.id)}', 'owner')" class="px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300 hover:bg-amber-500 hover:text-slate-950 font-bold transition">İşletme Yap</button>`
+                                    : `<button type="button" onclick="setUserRoleStatus('${escapeHtml(u.id)}', 'user')" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-300 hover:bg-sky-500 hover:text-slate-950 font-bold transition">Normal Üye Yap</button>`
+                                }
+                                <button type="button" onclick="toggleUserBlocked('${escapeHtml(u.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white font-bold transition">${u.blocked ? "Engeli Kaldır" : "Engelle"}</button>
+                            </div>
+                        ` : ""}
+                    </div>
+                `;
+            }).join("");
+        };
+
+        // FIRESTORE DİNLEYİCİLERİ
+        function attachFounderListeners() {
+            cleanupListeners();
+
+            unsubs.push(onSnapshot(collection(db, "pitches"), (snap) => {
+                pitches = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                populatePitchFilter();
+                renderBookingsSection();
+                renderManagementPitchesList();
+            }));
+
+            unsubs.push(onSnapshot(collection(db, "bookings"), (snap) => {
+                bookings = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderBookingsSection();
+            }));
+
+            unsubs.push(onSnapshot(collection(db, "users"), (snap) => {
+                users = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                populateOwnerSelect();
+                populateNoteUserSelect();
+                renderUsersSection();
+                renderBookingsSection();
+            }));
+
+            unsubs.push(onSnapshot(collection(db, "notifications"), (snap) => {
+                notifications = snap.docs
+                    .map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderNotificationsSection();
+            }));
+
+            unsubs.push(onSnapshot(collection(db, "user_notes"), (snap) => {
+                userNotes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderUsersSection();
+                renderAllUserNotesList();
+            }));
+        }
+
+        document.getElementById("match-date").value = getToday();
+
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+                cleanupListeners();
+                document.getElementById("access-lock-screen").classList.remove("hidden");
+                return;
+            }
+
+            let userDoc = {};
+            try {
+                const snap = await getDoc(doc(db, "users", user.uid));
+                if (snap.exists()) userDoc = snap.data() || {};
+            } catch (_) {}
+
+            const role = String(userDoc.role || "").toLowerCase();
+            if (!FOUNDER_ROLES.has(role)) {
+                document.getElementById("access-lock-title").textContent = "Kurucu Yetkisi Gerekli";
+                document.getElementById("access-lock-message").textContent = "Bu sayfa yalnızca kurucu hesaplarına açıktır.";
+                document.getElementById("access-lock-screen").classList.remove("hidden");
+                return;
+            }
+
+            document.getElementById("access-lock-screen").classList.add("hidden");
+            const gPhoto = getHighResGooglePhotoUrl(user.photoURL || "");
+            currentUser = {
+                uid: user.uid,
+                role,
+                name: sanitizeText(userDoc.name || user.displayName || "Kurucu", 80),
+                email: (userDoc.email || user.email || "").trim().toLowerCase(),
+                phone: sanitizeText(userDoc.phone || "", 20),
+                photo: userDoc.photo || gPhoto,
+                googlePhoto: gPhoto
+            };
+            syncFounderProfileUI();
+            attachFounderListeners();
+        });
+
+        window.confirmLogout = () => {
+            openConfirm({
+                title: "Çıkış Yap",
+                message: "Kurucu hesabından çıkış yapmak istediğinize emin misiniz?",
+                confirmText: "Çıkış Yap",
+                onConfirm: () => logout()
+            });
+        };
+
+        window.logout = async () => {
+            cleanupListeners();
+            try { await signOut(auth); } catch (_) {}
+            window.location.replace(LOGIN_PAGE);
+        };
+    </script>
+</body>
+</html>
